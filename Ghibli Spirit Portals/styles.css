@@ -1,0 +1,591 @@
+/* ==========================================================================
+   GHIBLI SPIRIT PORTALS — JAPANESE ART-BOOK & MITAKA EXHIBITION STYLES
+   Restrained handmade washi aesthetic, bold varied display typography,
+   and exact glyph-outline chroma-key ::selection for HTML-in-Canvas shaders
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Handmade Japanese Washi Paper & Sumi Ink Tokens */
+  --paper-base: #f4eee1;
+  --paper-warm: #ebe1cd;
+  --ink-primary: #211b17;
+  --ink-muted: #5a4e43;
+  --hairline: rgba(45, 36, 28, 0.22);
+  --vermilion: #a83424;
+  --accent-line: #9a3525;
+  --focus-ring: #9a3525;
+  --bar-bg: rgba(245, 239, 227, 0.72);
+  --bar-ink: #211b17;
+  --bar-muted: #574c41;
+  --bar-border: rgba(45, 36, 28, 0.2);
+
+  /* Expressive Typography Stacks (high-craft native macOS + universal fallbacks) */
+  --font-editorial: 'Hiragino Mincho ProN', 'YuMincho', 'Baskerville', Georgia, serif;
+  --font-ui: 'Avenir Next', 'Hiragino Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-bodoni: 'Bodoni 72', 'Bodoni Bd BT', 'Didot', 'Hiragino Mincho ProN', Georgia, serif;
+  --font-rockwell: 'Rockwell', 'Clarendon BT', 'Clarendon', 'Georgia', serif;
+  --font-futura: 'Futura', 'Avenir Next', 'Gill Sans', sans-serif;
+  --font-didot: 'Didot', 'Bodoni 72', 'Baskerville', Georgia, serif;
+  --font-jp-serif: 'Hiragino Mincho ProN', 'YuMincho', 'AppleMyungjo', Georgia, serif;
+  --font-jp-round: 'SF Pro Rounded', 'Hiragino Sans', 'Hiragino Maru Gothic ProN', ui-rounded, 'Avenir Next', sans-serif;
+  --font-avenir: 'Avenir Next', 'Optima', 'Futura', sans-serif;
+  --font-copperplate: 'Copperplate', 'Rockwell', 'Georgia', serif;
+  --font-baskerville: 'Baskerville', 'Cochin', 'Hiragino Mincho ProN', Georgia, serif;
+
+  accent-color: var(--vermilion);
+}
+
+/* Realm-specific daylight paper palettes */
+body[data-realm="warawara"] {
+  --paper-base: #eff3f0;
+  --paper-warm: #e4ecf0;
+  --ink-primary: #1a2632;
+  --ink-muted: #475a69;
+  --accent-line: #295b7d;
+  --focus-ring: #295b7d;
+  --bar-bg: rgba(240, 245, 246, 0.72);
+  --bar-ink: #1a2632;
+  --bar-muted: #465866;
+}
+
+body[data-realm="kodama"] {
+  --paper-base: #eef2e8;
+  --paper-warm: #e1e8d8;
+  --ink-primary: #1b2820;
+  --ink-muted: #475a4d;
+  --accent-line: #285d44;
+  --focus-ring: #285d44;
+  --bar-bg: rgba(238, 243, 232, 0.72);
+  --bar-ink: #1b2820;
+  --bar-muted: #44574a;
+}
+
+/* Whole-room enchanted twilight mode when a letter portal is open! */
+body.portal-active {
+  --bar-bg: rgba(18, 20, 30, 0.56);
+  --bar-ink: #f7efe0;
+  --bar-muted: #cfc2ac;
+  --bar-border: rgba(247, 239, 224, 0.24);
+  --accent-line: #f0b95b;
+  --focus-ring: #f0b95b;
+}
+
+body[data-realm="warawara"].portal-active {
+  --bar-bg: rgba(16, 30, 48, 0.54);
+  --accent-line: #a7e4ff;
+  --focus-ring: #a7e4ff;
+}
+
+body[data-realm="kodama"].portal-active {
+  --bar-bg: rgba(13, 29, 24, 0.56);
+  --accent-line: #93e8c2;
+  --focus-ring: #93e8c2;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper-base);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -80px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--ink-primary);
+  color: var(--paper-base);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   MINIMAL JAPANESE EXHIBITION TOP BAR & ACCESSIBLE TABLIST
+   ========================================================================== */
+
+.exhibition-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 2rem;
+  background: var(--bar-bg);
+  color: var(--bar-ink);
+  border-bottom: 1px solid var(--bar-border);
+  backdrop-filter: blur(10px);
+  user-select: none;
+  transition: background-color 0.55s ease, color 0.55s ease, border-color 0.55s ease;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.seal-chop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.7rem;
+  min-block-size: 1.7rem;
+  padding: 0.1rem 0.25rem;
+  border: 1.5px solid var(--vermilion);
+  color: var(--vermilion);
+  font-family: var(--font-jp-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+body.portal-active .seal-chop {
+  border-color: #f08365;
+  color: #f59a7f;
+}
+
+.masthead-title {
+  font-family: var(--font-editorial);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.masthead-jp {
+  font-family: var(--font-jp-serif);
+  font-size: 0.78rem;
+  color: var(--bar-muted);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+/* Accessible single-row tablist (per modern-web-guidance `tabs` guide) */
+.realm-tabs {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+}
+
+.realm-tab {
+  position: relative;
+  flex: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  background: transparent;
+  color: var(--bar-muted);
+  font-family: var(--font-editorial);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.realm-tab:hover {
+  color: var(--bar-ink);
+}
+
+.realm-tab .tab-num {
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+}
+
+/* Selected indicator drawn via border on ::after (survives forced-colors, zero layout shift) */
+.realm-tab[aria-selected="true"] {
+  color: var(--bar-ink);
+}
+
+.realm-tab[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px 0;
+  border-block-end: 2px solid var(--accent-line);
+}
+
+.realm-tab:focus-visible,
+.bar-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.spirit-tally {
+  font-family: var(--font-editorial);
+  font-size: 0.84rem;
+  color: var(--bar-muted);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bar-btn {
+  appearance: none;
+  padding: 0.32rem 0.85rem;
+  border: 1px solid var(--bar-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bar-ink);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.bar-btn:hover {
+  background: color-mix(in oklab, var(--bar-ink) 8%, transparent);
+  border-color: var(--bar-ink);
+}
+
+/* ==========================================================================
+   FULL-VIEWPORT STAGE & HTML-IN-CANVAS PORTAL CANVAS
+   ========================================================================== */
+
+.stage-shell {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  overflow: hidden;
+}
+
+#portal-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Fallback layer when native HTML-in-Canvas is unavailable */
+.hic-fallback-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.stage-shell.is-fallback-mode #portal-canvas {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   MONUMENTAL JAPANESE TYPOGRAPHY SPREADS (DRAWABLE INSIDE <canvas>)
+   Note: Generous 44px padding ensures the multi-ring WebGL portal outline
+   around every selected letter never clips at texture boundaries.
+   ========================================================================== */
+
+.spread-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  width: min(1160px, 94vw);
+  min-block-size: min(620px, 76vh);
+  padding: 44px 72px 44px 48px;
+  background: transparent;
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.spread-stage[hidden] {
+  display: none;
+}
+
+.spread-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.spread-folio-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.folio-label {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+}
+
+.folio-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  border: 1.5px solid var(--vermilion);
+  color: var(--vermilion);
+  font-family: var(--font-jp-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.monument-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem 0;
+}
+
+/* Monumental Fluid Bold Display Typography (WCAG 1.4.4: max <= 2.5x min in rem) */
+.display-line {
+  margin: 0;
+  font-size: clamp(2.85rem, 1.15rem + 5.1vw, 6.2rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.word-heavy {
+  font-weight: 900;
+}
+
+.word-italic {
+  font-style: italic;
+  font-weight: 400;
+  padding-inline: 0.08em;
+}
+
+.line-dot {
+  opacity: 0.45;
+  padding-inline: 0.12em;
+}
+
+/* Curated Varied Expressive Typefaces per Line */
+.font-bodoni {
+  font-family: var(--font-bodoni);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.font-rockwell {
+  font-family: var(--font-rockwell);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+}
+
+.font-futura {
+  font-family: var(--font-futura);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.font-didot {
+  font-family: var(--font-didot);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.font-jp-serif {
+  font-family: var(--font-jp-serif);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.font-jp-round {
+  font-family: var(--font-jp-round);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.font-avenir {
+  font-family: var(--font-avenir);
+  font-weight: 900;
+  letter-spacing: 0.055em;
+}
+
+.font-copperplate {
+  font-family: var(--font-copperplate);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.font-baskerville {
+  font-family: var(--font-baskerville);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.whisper-caption {
+  margin: 0.4rem 0 0 0;
+  max-width: 56ch;
+  font-family: var(--font-editorial);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+/* Traditional vertical Japanese exhibition margin title */
+.vertical-colophon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  font-family: var(--font-jp-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  color: var(--ink-muted);
+  opacity: 0.78;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ==========================================================================
+   EXACT GLYPH-OUTLINE SELECTION SIGNAL (NATIVE HIC vs FALLBACK)
+   ========================================================================== */
+
+/* Fallback browser selection highlight */
+.spread-stage::selection,
+.spread-stage *::selection {
+  background-color: #ebd099;
+  color: #1e1813;
+}
+
+/* Native HTML-in-Canvas mode: transparent selection background + pure #ff00ff glyph mask
+   consumed by the WebGL portal fragment shader so ONLY selected letter contours turn
+   into shimmering multi-ring dimensional portals! */
+body.is-native-hic .spread-stage::selection,
+body.is-native-hic .spread-stage *::selection {
+  background-color: transparent;
+  color: #ff00ff;
+}
+
+/* ==========================================================================
+   QUIET EXHIBITION FOOTER LINE
+   ========================================================================== */
+
+.exhibition-foot {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 2rem;
+  font-family: var(--font-editorial);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  color: var(--bar-muted);
+  pointer-events: none;
+  user-select: none;
+  transition: color 0.55s ease;
+}
+
+.foot-tech {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ==========================================================================
+   RESPONSIVE, REDUCED MOTION & FORCED COLORS ACCESSIBILITY
+   ========================================================================== */
+
+@media (max-width: 820px) {
+  .exhibition-bar {
+    padding: 0.65rem 1rem;
+  }
+
+  .masthead-jp,
+  .vertical-colophon,
+  .foot-tech {
+    display: none;
+  }
+
+  .spread-stage {
+    padding: 32px 24px;
+  }
+
+  .exhibition-foot {
+    padding: 0.55rem 1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .exhibition-bar,
+  .bar-btn,
+  .seal-chop,
+  .folio-mark {
+    border-color: CanvasText;
+  }
+
+  .realm-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
+  }
+}

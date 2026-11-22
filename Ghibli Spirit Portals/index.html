@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- TODO(security): When deploying on a web server/CDN, send HTTP headers X-Frame-Options: SAMEORIGIN, X-Content-Type-Options: nosniff, and CSP frame-ancestors 'self' (ignored inside meta tags). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Ghibli Spirit Portals — 精霊の扉 | HTML-in-Canvas Exhibition</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-realm="soot">
+  <a href="#portal-canvas" class="skip-link">Skip to spirit typography stage</a>
+
+  <!-- Minimal Japanese Art-Book Top Gallery Bar -->
+  <header class="exhibition-bar">
+    <div class="masthead">
+      <span class="seal-chop" aria-hidden="true" lang="ja">霊</span>
+      <span class="masthead-title">Ghibli Spirit Portals</span>
+      <span class="masthead-jp" lang="ja">精霊の扉</span>
+    </div>
+
+    <div class="realm-tabs" focusgroup="tablist nomemory" role="tablist" aria-label="Studio Ghibli spirit realms">
+      <button
+        type="button"
+        id="tab-soot"
+        class="realm-tab"
+        role="tab"
+        data-realm-target="soot"
+        aria-selected="true"
+        focusgroupstart
+      >
+        <span class="tab-num">I</span>
+        <span class="tab-name">Soot Sprites</span>
+      </button>
+      <button
+        type="button"
+        id="tab-warawara"
+        class="realm-tab"
+        role="tab"
+        data-realm-target="warawara"
+        aria-selected="false"
+      >
+        <span class="tab-num">II</span>
+        <span class="tab-name">Warawara</span>
+      </button>
+      <button
+        type="button"
+        id="tab-kodama"
+        class="realm-tab"
+        role="tab"
+        data-realm-target="kodama"
+        aria-selected="false"
+      >
+        <span class="tab-num">III</span>
+        <span class="tab-name">Kodama</span>
+      </button>
+    </div>
+
+    <div class="bar-controls">
+      <span id="spirit-tally" class="spirit-tally" aria-live="polite" aria-atomic="true">0 spirits</span>
+      <button type="button" id="btn-clear" class="bar-btn">Clear</button>
+      <button type="button" id="btn-pause" class="bar-btn">Pause</button>
+    </div>
+  </header>
+
+  <!-- Full-Viewport HTML-in-Canvas + Three.js Spirit Realm Stage -->
+  <main class="stage-shell" id="stage-shell">
+    <canvas
+      id="portal-canvas"
+      layoutsubtree
+      content="drawable"
+      aria-label="Interactive Japanese Studio Ghibli typography portal canvas where selecting large display letters opens shimmering spirit portals and spills animated movie creatures across the page"
+    >
+      <!-- ================================================================== -->
+      <!-- REALM I: SPIRITED AWAY — SOOT SPRITES (ススワタリ)                 -->
+      <!-- ================================================================== -->
+      <section
+        id="panel-soot"
+        class="spread-stage spread-soot"
+        role="tabpanel"
+        aria-labelledby="tab-soot"
+        data-realm-panel="soot"
+        drawable
+      >
+        <div class="spread-inner">
+          <div class="spread-folio-row">
+            <span class="folio-label">ACT I — SPIRITED AWAY · <span lang="ja">千と千尋の神隠し</span></span>
+            <span class="folio-mark" aria-hidden="true" lang="ja">釜</span>
+          </div>
+
+          <div class="monument-stack">
+            <h1 class="display-line font-bodoni">
+              <span class="word-heavy">SHADOWS</span> <em class="word-italic">that</em> <span class="word-heavy">BREATHE</span>
+            </h1>
+            <p class="display-line font-rockwell">
+              SOOT &amp; STARLIGHT
+            </p>
+            <p class="display-line font-jp-serif">
+              <span lang="ja">ススワタリ</span> <span class="line-dot" aria-hidden="true">·</span> <span class="font-futura">KONPEITO</span>
+            </p>
+          </div>
+
+          <p class="whisper-caption">
+            Highlight any letters above to open a shimmering lantern portal and spill tiny soot sprites across the room.
+          </p>
+        </div>
+
+        <aside class="vertical-colophon" aria-hidden="true" lang="ja">
+          第一幕　油屋の釜場
+        </aside>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- REALM II: THE BOY AND THE HERON — WARAWARA (わらわら)              -->
+      <!-- ================================================================== -->
+      <section
+        id="panel-warawara"
+        class="spread-stage spread-warawara"
+        role="tabpanel"
+        aria-labelledby="tab-warawara"
+        data-realm-panel="warawara"
+        hidden="until-found"
+        drawable
+      >
+        <div class="spread-inner">
+          <div class="spread-folio-row">
+            <span class="folio-label">ACT II — THE BOY AND THE HERON · <span lang="ja">君たちはどう生きるか</span></span>
+            <span class="folio-mark" aria-hidden="true" lang="ja">空</span>
+          </div>
+
+          <div class="monument-stack">
+            <h2 class="display-line font-didot">
+              <span class="word-heavy">DRIFTING</span> <em class="word-italic">like</em> <span class="word-heavy">CLOUDS</span>
+            </h2>
+            <p class="display-line font-jp-round">
+              WARAWARA <span lang="ja">わらわら</span>
+            </p>
+            <p class="display-line font-avenir">
+              SOULS OF THE SKY
+            </p>
+          </div>
+
+          <p class="whisper-caption">
+            Drag across the words to part the golden sky—watch floaty Warawara rise and drift around your cursor.
+          </p>
+        </div>
+
+        <aside class="vertical-colophon" aria-hidden="true" lang="ja">
+          第二幕　下の世界の海
+        </aside>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- REALM III: PRINCESS MONONOKE — KODAMA (木霊)                       -->
+      <!-- ================================================================== -->
+      <section
+        id="panel-kodama"
+        class="spread-stage spread-kodama"
+        role="tabpanel"
+        aria-labelledby="tab-kodama"
+        data-realm-panel="kodama"
+        hidden="until-found"
+        drawable
+      >
+        <div class="spread-inner">
+          <div class="spread-folio-row">
+            <span class="folio-label">ACT III — PRINCESS MONONOKE · <span lang="ja">もののけ姫</span></span>
+            <span class="folio-mark" aria-hidden="true" lang="ja">森</span>
+          </div>
+
+          <div class="monument-stack">
+            <h2 class="display-line font-copperplate">
+              ECHOES IN CEDAR
+            </h2>
+            <p class="display-line font-baskerville">
+              <span class="word-heavy">FOREST</span> <em class="word-italic">of</em> <span class="word-heavy">KODAMA</span>
+            </p>
+            <p class="display-line font-jp-serif">
+              <span lang="ja">木霊</span> <span class="line-dot" aria-hidden="true">·</span> <span class="font-futura">SPIRIT WIND</span>
+            </p>
+          </div>
+
+          <p class="whisper-caption">
+            Select the ancient letters to open an emerald twilight portal and awaken tiny rattling forest spirits.
+          </p>
+        </div>
+
+        <aside class="vertical-colophon" aria-hidden="true" lang="ja">
+          第三幕　シシ神の森
+        </aside>
+      </section>
+    </canvas>
+  </main>
+
+  <!-- Subtle bottom editorial hint bar (stays unobtrusive) -->
+  <footer class="exhibition-foot">
+    <span id="portal-hint">Select big letters to open a spirit portal · Sweep your cursor to bump the little buddies</span>
+    <span class="foot-tech" id="hic-badge">HTML-in-Canvas</span>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

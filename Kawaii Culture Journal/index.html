@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- TODO(security): When deploying on a web server/CDN, also send HTTP headers X-Frame-Options: SAMEORIGIN, X-Content-Type-Options: nosniff, and CSP frame-ancestors 'self' (frame-ancestors is ignored inside meta tags). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Kawaii Paper World — かわいい文化ノート | HTML-in-Canvas Showcase</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-mood="sakura">
+  <a href="#sheet-0" class="skip-link">Skip to Kawaii Culture Journal</a>
+
+  <!-- Top Floating Pastel Stationery Navigation & Controls Bar -->
+  <header class="kawaii-topbar">
+    <div class="topbar-brand">
+      <span class="hanko-mini" aria-hidden="true" lang="ja">可愛</span>
+      <div class="topbar-titles">
+        <span class="topbar-eyebrow" lang="ja">かわいい文化ノート • KAWAII JOURNAL</span>
+        <strong class="topbar-name">Kawaii Paper World</strong>
+      </div>
+    </div>
+
+    <nav class="topbar-nav" aria-label="Journal chapters">
+      <ul class="chapter-list">
+        <li><button type="button" class="chapter-btn is-active" data-sheet-target="0" aria-current="location">01 Kawaii</button></li>
+        <li><button type="button" class="chapter-btn" data-sheet-target="1">02 Origins</button></li>
+        <li><button type="button" class="chapter-btn" data-sheet-target="2">03 Mascots</button></li>
+        <li><button type="button" class="chapter-btn" data-sheet-target="3">04 Daily Joy</button></li>
+        <li><button type="button" class="chapter-btn" data-sheet-target="4">05 Design</button></li>
+        <li><button type="button" class="chapter-btn" data-sheet-target="5">06 Haiku</button></li>
+      </ul>
+    </nav>
+
+    <div class="topbar-actions">
+      <div class="mascot-counter-pill" aria-live="polite" aria-atomic="true">
+        <span aria-hidden="true">🐾</span>
+        <span id="mascot-count-text">0 Mascots</span>
+      </div>
+      <button type="button" id="btn-toggle-motion" class="topbar-pill-btn">
+        <span id="motion-icon" aria-hidden="true">⏸</span>
+        <span id="motion-label">Pause</span>
+      </button>
+      <button type="button" id="btn-wave-bye" class="topbar-pill-btn">
+        <span aria-hidden="true">👋</span>
+        <span>Reset</span>
+      </button>
+      <button type="button" id="btn-open-about" class="topbar-pill-btn topbar-pill-accent">
+        <span aria-hidden="true">✨</span>
+        <span>About</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fixed 3D Three.js + HTML-in-Canvas Full-Viewport Stage -->
+  <main class="stage-viewport" id="stage-viewport">
+    <canvas
+      id="kawaii-canvas"
+      layoutsubtree
+      content="drawable"
+      aria-label="Interactive 3D Japanese Kawaii Culture Journal rendered with HTML-in-Canvas and playful 3D mascots"
+    >
+      <!-- ================================================================== -->
+      <!-- SHEET 0: COVER — THE GENTLE ART OF KAWAII                          -->
+      <!-- ================================================================== -->
+      <article id="sheet-0" class="journal-sheet sheet-cover" data-sheet-index="0" drawable>
+        <div class="washi-strip washi-top-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-top-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill">
+            <span aria-hidden="true">🌸</span>
+            <span lang="ja">第壱章 • 巻頭特集</span>
+            <span>SPRING ISSUE 01</span>
+          </span>
+          <span class="hanko-stamp" aria-label="Kawaii seal stamp" lang="ja">可愛</span>
+        </header>
+
+        <div class="cover-hero">
+          <p class="hero-jp-kicker" lang="ja">日本の「かわいい」文化をめぐる小さな旅</p>
+          <h1>The Gentle World of <span class="accent-underline">Kawaii</span></h1>
+          <p class="sheet-lead">
+            In Japan, <strong lang="ja">かわいい</strong> (<em>kawaii</em>) is far more than a synonym for “cute.”
+            It is an everyday philosophy of warmth, softness, and quiet delight—turning train passes,
+            warning signs, lunchboxes, and neighborhood street corners into friendly little worlds that smile back at you.
+          </p>
+        </div>
+
+        <section class="kawaii-callout ledge-anchor" aria-label="Interactive guide">
+          <h2 class="callout-heading">
+            <span aria-hidden="true">🎀</span>
+            <span>Try the Living Paper Effects</span>
+          </h2>
+          <ul class="interaction-hints">
+            <li>
+              <span class="hint-badge" aria-hidden="true">🖱️</span>
+              <span><strong>Glide your cursor</strong> across the washi paper to coax miniature 3D mascots and sugar stars right out of the page.</span>
+            </li>
+            <li>
+              <span class="hint-badge" aria-hidden="true">🖍️</span>
+              <span><strong>Highlight any text</strong> on these pages to open a pastel rift—watch mascots pour out and stroll along your highlighted lines!</span>
+            </li>
+            <li>
+              <span class="hint-badge" aria-hidden="true">📜</span>
+              <span><strong>Scroll the page</strong> while mascots are walking to catch their surprised mid-air double-take before gravity kicks in!</span>
+            </li>
+          </ul>
+        </section>
+
+        <footer class="sheet-action-bar ledge-anchor">
+          <div class="action-cluster">
+            <button type="button" id="btn-spawn-squad" class="kawaii-btn kawaii-btn-primary">
+              <span aria-hidden="true">🍡</span>
+              <span>Summon Mascot Parade</span>
+            </button>
+            <button type="button" id="btn-toss-konpeito" class="kawaii-btn kawaii-btn-secondary">
+              <span aria-hidden="true">⭐</span>
+              <span>Scatter Konpeito</span>
+            </button>
+          </div>
+
+          <div class="mood-switcher" role="group" aria-label="Paper color mood">
+            <span class="mood-label">Paper:</span>
+            <button type="button" class="mood-btn is-selected" data-mood-pick="sakura">🌸 Sakura</button>
+            <button type="button" class="mood-btn" data-mood-pick="matcha">🍵 Matcha</button>
+            <button type="button" class="mood-btn" data-mood-pick="ramune">🫧 Ramune</button>
+          </div>
+        </footer>
+
+        <div class="hic-status-strip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="hic-pipeline-status">HTML-in-Canvas + Three.js 3D Kawaii World Active</span>
+        </div>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SHEET 1: ETYMOLOGY & HISTORY — FROM HEIAN COURT TO MARUI-JI        -->
+      <!-- ================================================================== -->
+      <article id="sheet-1" class="journal-sheet" data-sheet-index="1" drawable>
+        <div class="washi-strip washi-matcha-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-yuzu-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill pill-matcha">
+            <span aria-hidden="true">📜</span>
+            <span lang="ja">第弐章 • 語源と歴史</span>
+            <span>CHAPTER 02 • ORIGINS</span>
+          </span>
+          <span class="page-folio">p. 02</span>
+        </header>
+
+        <h2 class="sheet-heading ledge-anchor">From “Blushing Radiance” to Modern <span lang="ja">可愛い</span></h2>
+
+        <p class="sheet-paragraph">
+          Long before pastel stationery or plush keychains existed, the word <em>kawaii</em> began in the Heian period
+          as <strong lang="ja">顔映ゆし</strong> (<em>kawahayushi</em>)—literally “a face made shy and glowing.”
+          Over centuries of poetry and woodblock storytelling, it softened into <em>kawayui</em>, meaning something small,
+          tender, and irresistibly worth protecting.
+        </p>
+
+        <figure class="kawaii-quote ledge-anchor">
+          <blockquote>
+            <p>
+              “All tiny things are adorable: a baby sparrow hopping eagerly when called with a mouse-like chirp,
+              the minuscule leaf of a lotus floating in a pond, and a plump child holding up some miniature treasure.”
+            </p>
+          </blockquote>
+          <figcaption>
+            — Adapted from <cite>The Pillow Book</cite> (<span lang="ja">枕草子</span>, “Adorable Things” / <span lang="ja">うつくしきもの</span>), Sei Shōnagon, c. 1002 CE
+          </figcaption>
+        </figure>
+
+        <div class="two-col-notes">
+          <div class="mini-note-card ledge-anchor">
+            <h3><span aria-hidden="true">✏️</span> 1970s <span lang="ja">丸文字</span> (Marui-ji)</h3>
+            <p>
+              Japanese students sparked a quiet rebellion against stiff calligraphy by writing in ultra-rounded,
+              bubbly strokes decorated with tiny hearts and stars—inspiring the friendly typography of modern Japan.
+            </p>
+          </div>
+          <div class="mini-note-card ledge-anchor">
+            <h3><span aria-hidden="true">💌</span> Fancy Stationery Era</h3>
+            <p>
+              Stationery makers paired playful rounded lettering with minimalist smiling characters on erasers,
+              pencil cases, and letter sets—turning small everyday school tools into treasured companions.
+            </p>
+          </div>
+        </div>
+
+        <p class="select-tip-banner">
+          <span aria-hidden="true">✨</span>
+          <span>Tip: Drag your mouse across Sei Shōnagon’s quote above to pour little mascots right out of 11th-century Kyoto!</span>
+        </p>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SHEET 2: YURU-CHARA & MASCOT FIELD GUIDE                           -->
+      <!-- ================================================================== -->
+      <article id="sheet-2" class="journal-sheet" data-sheet-index="2" drawable>
+        <div class="washi-strip washi-ramune-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-top-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill pill-ramune">
+            <span aria-hidden="true">🧸</span>
+            <span lang="ja">第参章 • ゆるキャラ図鑑</span>
+            <span>CHAPTER 03 • MASCOT CULTURE</span>
+          </span>
+          <span class="page-folio">p. 03</span>
+        </header>
+
+        <h2 class="sheet-heading ledge-anchor">Why Every Town Has a <span lang="ja">ゆるキャラ</span> (Yuru-Chara)</h2>
+
+        <p class="sheet-paragraph">
+          From prefectural tourism boards to subway cards and neighborhood bakeries, Japan embraces
+          <strong>yuru-chara</strong> (“gentle, laid-back mascots”). Rooted in the Shinto sensibility of
+          <strong lang="ja">八百万の神</strong> (<em>yaoyorozu no kami</em>)—the belief that spirits can dwell inside mountains,
+          rice grains, tea kettles, and pebbles—giving an object rosy cheeks and a tiny smile makes the world feel welcoming.
+        </p>
+
+        <div class="mascot-guide-grid" role="group" aria-label="Click a mascot card to pop that 3D character out of the page">
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="mochineko">
+            <span class="mascot-swatch swatch-sakura" aria-hidden="true">🐱</span>
+            <span class="mascot-card-title">Mochi-Neko</span>
+            <span class="mascot-card-jp" lang="ja">もちねこ</span>
+            <span class="mascot-card-desc">Sakura mochi kitty with a tiny petal cap</span>
+          </button>
+
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="shiba">
+            <span class="mascot-swatch swatch-yuzu" aria-hidden="true">🐶</span>
+            <span class="mascot-card-title">Shiba-Maru</span>
+            <span class="mascot-card-jp" lang="ja">しばまる</span>
+            <span class="mascot-card-desc">Toasty marshmallow shiba with curly tail</span>
+          </button>
+
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="usagi">
+            <span class="mascot-swatch swatch-berry" aria-hidden="true">🐰</span>
+            <span class="mascot-card-title">Ichigo-Usagi</span>
+            <span class="mascot-card-jp" lang="ja">いちごうさぎ</span>
+            <span class="mascot-card-desc">Strawberry-milk bunny with floppy ears</span>
+          </button>
+
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="kaeru">
+            <span class="mascot-swatch swatch-matcha" aria-hidden="true">🐸</span>
+            <span class="mascot-card-title">Matcha-Kaeru</span>
+            <span class="mascot-card-jp" lang="ja">まっちゃかえる</span>
+            <span class="mascot-card-desc">Dewy matcha frog wearing a lotus leaf</span>
+          </button>
+
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="onigiri">
+            <span class="mascot-swatch swatch-cream" aria-hidden="true">🍙</span>
+            <span class="mascot-card-title">Onigiri-Kun</span>
+            <span class="mascot-card-jp" lang="ja">おにぎりくん</span>
+            <span class="mascot-card-desc">Plump rice ball with crisp nori tummy</span>
+          </button>
+
+          <button type="button" class="mascot-card-btn ledge-anchor" data-spawn-species="dango">
+            <span class="mascot-swatch swatch-lavender" aria-hidden="true">🍡</span>
+            <span class="mascot-card-title">Dango-Chan</span>
+            <span class="mascot-card-jp" lang="ja">だんごちゃん</span>
+            <span class="mascot-card-desc">Star-crowned hanami puff with tiny wings</span>
+          </button>
+        </div>
+
+        <p class="select-tip-banner">
+          <span aria-hidden="true">👆</span>
+          <span>Click any mascot postcard above to pop that exact 3D friend straight out of the paper!</span>
+        </p>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SHEET 3: EVERYDAY KAWAII — WAGASHI, BENTO & MINIATURE JOY          -->
+      <!-- ================================================================== -->
+      <article id="sheet-3" class="journal-sheet" data-sheet-index="3" drawable>
+        <div class="washi-strip washi-yuzu-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-matcha-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill pill-yuzu">
+            <span aria-hidden="true">🍡</span>
+            <span lang="ja">第四章 • 日常のかわいい</span>
+            <span>CHAPTER 04 • EVERYDAY CRAFT</span>
+          </span>
+          <span class="page-folio">p. 04</span>
+        </header>
+
+        <h2 class="sheet-heading ledge-anchor">Edible Art, Pocket Charms &amp; Softened Cities</h2>
+
+        <p class="sheet-paragraph">
+          Walk through a Japanese neighborhood and kawaii craftsmanship greets you at eye level:
+          pastel <strong>konpeito</strong> (<span lang="ja">金平糖</span>) star candies crystallized drop by drop over two weeks,
+          <strong>kyaraben</strong> (<span lang="ja">キャラ弁</span>) lunchboxes sculpted into sleepy bears,
+          and even road-construction barriers shaped like smiling bunnies or tiny frogs!
+        </p>
+
+        <section class="accordion-stack" aria-label="Japanese kawaii cultural notes">
+          <details name="kawaii-glossary" class="kawaii-details ledge-anchor" open>
+            <summary>
+              <span class="summary-marker" aria-hidden="true">▸</span>
+              <span>Why do Japanese caution signs look so adorable?</span>
+            </summary>
+            <div class="details-body">
+              <p>
+                A polite cartoon mascot bowing beside a wet floor or railway door lowers social tension.
+                Instead of barking a harsh command, the sign invites shared care—a social harmony aesthetic called
+                <em>omoiyari</em> (<span lang="ja">思いやり</span>, thoughtful consideration).
+              </p>
+            </div>
+          </details>
+
+          <details name="kawaii-glossary" class="kawaii-details ledge-anchor">
+            <summary>
+              <span class="summary-marker" aria-hidden="true">▸</span>
+              <span>What is the difference between Yume-kawaii and Yurufuwa?</span>
+            </summary>
+            <div class="details-body">
+              <p>
+                <strong>Yume-kawaii</strong> (<span lang="ja">夢かわいい</span>, “dreamy cute”) mixes milky lavender,
+                sakura pink, and celestial stars, while <strong>yurufuwa</strong> (<span lang="ja">ゆるふわ</span>,
+                “soft and fluffy”) celebrates airy creams, watercolor brushstrokes, and unhurried coziness.
+              </p>
+            </div>
+          </details>
+
+          <details name="kawaii-glossary" class="kawaii-details ledge-anchor">
+            <summary>
+              <span class="summary-marker" aria-hidden="true">▸</span>
+              <span>Why are Gachapon capsules and Omamori charms everywhere?</span>
+            </summary>
+            <div class="details-body">
+              <p>
+                Miniature collectibles—whether shrine lucky charms (<span lang="ja">お守り</span>) or tiny capsule toys—bring
+                a pocket-sized moment of surprise to daily commutes. Carrying a little smiling companion turns a busy train ride
+                into something personal and reassuring.
+              </p>
+            </div>
+          </details>
+        </section>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SHEET 4: DESIGN SECRETS & INTERACTIVE KAWAII LAB                   -->
+      <!-- ================================================================== -->
+      <article id="sheet-4" class="journal-sheet" data-sheet-index="4" drawable>
+        <div class="washi-strip washi-top-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-ramune-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill pill-lavender">
+            <span aria-hidden="true">🎨</span>
+            <span lang="ja">第伍章 • デザインの秘密</span>
+            <span>CHAPTER 05 • DESIGN &amp; SCIENCE</span>
+          </span>
+          <span class="page-folio">p. 05</span>
+        </header>
+
+        <h2 class="sheet-heading ledge-anchor">The Gentle Geometry of Cuteness</h2>
+
+        <p class="sheet-paragraph">
+          Great Japanese mascot designers rely on <strong>Kindchenschema</strong> (baby-like geometry): a plump mochi silhouette,
+          wide-spaced glossy eyes set below the midline, soft rosy blushes, and tiny stubby limbs.
+          Remarkably, research from Hiroshima University found that viewing kawaii characters actually increases
+          <strong>careful focus and fine motor precision</strong>—making us gentler and more attentive!
+        </p>
+
+        <div class="lab-panel ledge-anchor">
+          <div class="lab-controls">
+            <h3 class="lab-title"><span aria-hidden="true">🎛️</span> Kawaii Paper Studio Controls</h3>
+            <div class="toggle-grid">
+              <label class="kawaii-check-pill">
+                <input type="checkbox" id="opt-cursor-pop" checked>
+                <span>✨ Cursor Pop-Outs</span>
+              </label>
+              <label class="kawaii-check-pill">
+                <input type="checkbox" id="opt-emotes" checked>
+                <span>💬 Cute Emotes</span>
+              </label>
+              <label class="kawaii-check-pill">
+                <input type="checkbox" id="opt-coyote-dramatic" checked>
+                <span>💨 Extra-Dramatic Scroll Double-Take</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="stamp-card-box">
+            <div class="stamp-header-row">
+              <strong>Kawaii Stamp Card</strong>
+              <span id="stamp-counter-badge" class="stamp-count-pill">0 / 5 Stamps</span>
+            </div>
+            <div class="stamp-slots" id="stamp-slots" aria-label="Collected sakura stamps">
+              <span class="stamp-slot" data-slot="0" aria-hidden="true">○</span>
+              <span class="stamp-slot" data-slot="1" aria-hidden="true">○</span>
+              <span class="stamp-slot" data-slot="2" aria-hidden="true">○</span>
+              <span class="stamp-slot" data-slot="3" aria-hidden="true">○</span>
+              <span class="stamp-slot" data-slot="4" aria-hidden="true">○</span>
+            </div>
+            <button type="button" id="btn-stamp-kawaii" class="kawaii-btn kawaii-btn-primary">
+              <span aria-hidden="true">🌸</span>
+              <span id="stamp-btn-label">Stamp “Kawaii!” (+1 Mascot)</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SHEET 5: INTERACTIVE HAIKU GUESTBOOK & COLOPHON                    -->
+      <!-- ================================================================== -->
+      <article id="sheet-5" class="journal-sheet sheet-closing" data-sheet-index="5" drawable>
+        <div class="washi-strip washi-matcha-left" aria-hidden="true"></div>
+        <div class="washi-strip washi-top-right" aria-hidden="true"></div>
+
+        <header class="sheet-meta-row">
+          <span class="chapter-pill">
+            <span aria-hidden="true">💌</span>
+            <span lang="ja">第陸章 • かわいい俳句ノート</span>
+            <span>CHAPTER 06 • HAIKU GUESTBOOK</span>
+          </span>
+          <span class="page-folio">p. 06</span>
+        </header>
+
+        <h2 class="sheet-heading ledge-anchor">Write a Tiny Kawaii Haiku</h2>
+
+        <p class="sheet-paragraph">
+          Even this notebook form is live DOM painted directly onto our 3D WebGL washi paper!
+          Write a sweet three-line haiku below—or highlight your own words—then release a joyful mascot chorus.
+        </p>
+
+        <form id="haiku-form" class="haiku-form ledge-anchor" action="#sheet-5" novalidate>
+          <div class="haiku-field">
+            <label for="haiku-input" class="haiku-label">
+              <span>Your Kawaii Haiku</span>
+              <span id="haiku-char-count" class="haiku-counter">72 / 180</span>
+            </label>
+            <textarea
+              id="haiku-input"
+              class="haiku-textarea"
+              rows="3"
+              maxlength="180"
+              required
+              placeholder="Soft pink mochi cat / Naps upon the sunny page / Oops—scroll took the floor!"
+            >Soft pink mochi cat
+Hops across a warm haiku—
+Oops! Scroll took the floor!</textarea>
+          </div>
+          <div class="haiku-actions">
+            <button type="button" id="btn-inspire-haiku" class="kawaii-btn kawaii-btn-secondary">
+              <span aria-hidden="true">🎲</span>
+              <span>New Haiku</span>
+            </button>
+            <button type="submit" id="btn-release-haiku" class="kawaii-btn kawaii-btn-primary">
+              <span aria-hidden="true">🎉</span>
+              <span>Release Haiku Mascots!</span>
+            </button>
+          </div>
+          <p id="haiku-feedback" class="haiku-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <footer class="colophon-footer">
+          <span lang="ja">またね！</span>
+          <span>Built with HTML-in-Canvas (<code>content="drawable"</code> + <code>texElementSubImage2D</code>) &amp; Three.js WebGL2.</span>
+          <button type="button" id="btn-back-top" class="back-top-btn">↑ Float Back to Top</button>
+        </footer>
+      </article>
+    </canvas>
+  </main>
+
+  <!-- Native Scroll Runway (sized dynamically to match total stacked journal sheet height) -->
+  <div id="scroll-spacer" class="scroll-spacer" aria-hidden="true"></div>
+
+  <!-- Accessible Native Modal Dialog for HTML-in-Canvas & Kawaii Info -->
+  <dialog id="about-hic-dialog" class="kawaii-dialog" closedby="any" aria-labelledby="about-dialog-title">
+    <form method="dialog" class="dialog-card">
+      <header class="dialog-header">
+        <div>
+          <span class="dialog-eyebrow" lang="ja">技術メモ • TECH COLOPHON</span>
+          <h2 id="about-dialog-title">How Kawaii Paper World Works</h2>
+        </div>
+        <button type="submit" value="close" class="dialog-close-btn" aria-label="Close dialog">✕</button>
+      </header>
+      <div class="dialog-body">
+        <p>
+          Every journal sheet on this page is real, semantic, selectable HTML nested directly inside a
+          <code>&lt;canvas content="drawable" layoutsubtree&gt;</code> element.
+        </p>
+        <ul class="dialog-list">
+          <li><strong>3D Paper Surface:</strong> Each HTML card is uploaded to GPU memory via <code>gl.texElementSubImage2D()</code> and shaded in Three.js with pastel portal ripples and soft cursor dimples.</li>
+          <li><strong>True Z-Buffer Pop-Outs:</strong> 3D mascots begin <em>behind</em> the live HTML plane (<code>z &lt; 0</code>) and physically burst out through the paper into foreground 3D space.</li>
+          <li><strong>Text Selection Portals:</strong> Highlighting text reads exact <code>Range.getClientRects()</code> line boxes so mascots pour straight from your words and walk along the highlighted baseline.</li>
+          <li><strong>Wile E. Coyote Scroll Gravity:</strong> When you scroll, walking mascots stay suspended in place, notice their ledge vanished below their paws (<code>えっ?!</code>), kick in surprise, and plunge downward.</li>
+        </ul>
+      </div>
+      <footer class="dialog-footer">
+        <button type="submit" value="ok" class="kawaii-btn kawaii-btn-primary">Got it! 🌸</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

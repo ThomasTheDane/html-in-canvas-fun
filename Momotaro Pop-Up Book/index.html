@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- TODO(security): For static production deployments, also send HTTP response headers: X-Frame-Options: SAMEORIGIN, X-Content-Type-Options: nosniff, and Content-Security-Policy: frame-ancestors 'self' (frame-ancestors is ignored inside meta tags). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Momotarō — The Peach Boy | Interactive 3D Pop-Up Book</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Fixed full-viewport 3D book stage — zero surrounding chrome or HUD -->
+  <main class="book-stage" id="book-stage">
+    <canvas
+      id="book-canvas"
+      content="drawable"
+      layoutsubtree
+      aria-label="Interactive 3D pop-up book telling the Japanese folktale of Momotarō, the Peach Boy. Scroll down to open the hardcover and turn each illustrated spread."
+    >
+      <!-- ================================================================== -->
+      <!-- FRONT COVER INLAY PLAQUE (Shown when closed at scroll 0%)          -->
+      <!-- ================================================================== -->
+      <article id="page-cover" class="book-plaque plaque-cover" data-leaf="0" data-side="front" drawable aria-label="Front cover of Momotarō pop-up book">
+        <div class="cover-frame">
+          <div class="cover-corner cover-corner-tl" aria-hidden="true"></div>
+          <div class="cover-corner cover-corner-tr" aria-hidden="true"></div>
+          <div class="cover-corner cover-corner-bl" aria-hidden="true"></div>
+          <div class="cover-corner cover-corner-br" aria-hidden="true"></div>
+
+          <p class="cover-kicker" lang="ja">日本昔話・仕掛け絵本</p>
+          <div class="cover-seal-ring" aria-hidden="true">
+            <span class="cover-seal-kanji" lang="ja">桃</span>
+          </div>
+
+          <h1 class="cover-title">Momotarō</h1>
+          <p class="cover-subtitle">The Peach Boy</p>
+
+          <hr class="cover-rule" aria-hidden="true">
+
+          <p class="cover-epigraph">
+            A traditional five-spread paper-engineered fable of a boy born from a giant river peach, a box of warm millet dumplings, a mischievous mountain monkey, and the iron gate of Onigashima.
+          </p>
+
+          <div class="cover-action-row">
+            <button type="button" class="woodblock-btn btn-cover-open" id="btn-cover-open">
+              <span>Open the Book</span>
+              <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+
+          <p class="cover-belly-note">
+            Scroll slowly downward to lift the front board &amp; raise the paper folds
+          </p>
+          <p class="cover-edition" aria-hidden="true">FOLK EDITION · HTML-IN-CANVAS</p>
+        </div>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SPREAD 1: THE GIANT PEACH ON THE RIVER                             -->
+      <!-- ================================================================== -->
+      <article id="page-1-left" class="book-plaque plaque-page plaque-left" data-spread="1" data-side="left" drawable aria-label="Chapter one: The Peach on the River">
+        <header class="page-head">
+          <span class="chapter-tag"><span lang="ja">第壱景</span> · ACT I</span>
+          <span class="page-numeral" aria-hidden="true">01</span>
+        </header>
+        <h2 class="page-title">The Peach on the River</h2>
+        <p class="story-prose">
+          <span class="drop-cap" aria-hidden="true">L</span>ong ago, where clear waters wound beside swaying bamboo groves, a gentle grandmother knelt to rinse linen in the cool current. As morning mist lifted, a colossal rosy peach drifted round the bend—bobbing gently right to her basket.
+        </p>
+        <p class="story-prose story-prose-compact">
+          She and her woodcutter husband gasped when they lifted it onto the hearth floor. Pull the cardstock tab at the right edge to slide Grandma along the bank and split the giant peach wide open!
+        </p>
+        <footer class="page-foot">
+          <span class="tab-cue">Highlight any text here to lift peach ink glow</span>
+          <span class="hanko-chip" id="readout-spread1-state" lang="ja">桃</span>
+        </footer>
+      </article>
+
+      <article id="page-1-right" class="book-plaque plaque-page plaque-right" data-spread="1" data-side="right" drawable aria-label="Name the Peach Boy interactive card">
+        <header class="page-head">
+          <span class="chapter-tag">BLESSING CARD</span>
+          <button type="button" class="tab-toggle-btn" id="btn-toggle-peach" aria-pressed="false">Split Peach ▸</button>
+        </header>
+        <h3 id="heading-form-1" class="form-title">Bestow the Boy’s Name</h3>
+        <form id="form-spread-1" class="book-form" aria-labelledby="heading-form-1" novalidate>
+          <div class="field-row">
+            <label for="input-hero-name" class="field-label">
+              Hero’s Name <span class="req-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-hero-name"
+              name="heroName"
+              class="paper-input"
+              value="Momotarō"
+              required
+              minlength="2"
+              maxlength="18"
+              autocomplete="off"
+              enterkeyhint="done"
+              data-error="err-hero-name"
+              aria-describedby="hint-hero-name"
+            >
+            <span id="hint-hero-name" class="field-hint">2–18 chars · printed on banners across the whole book</span>
+            <span id="err-hero-name" class="field-error" role="note">Enter a name between 2 and 18 letters.</span>
+          </div>
+
+          <fieldset class="choice-fieldset">
+            <legend class="field-legend">Birth Charm Stamp</legend>
+            <div class="radio-strip">
+              <div class="radio-pill">
+                <input type="radio" id="charm-courage" name="heroBlessing" value="courage" checked>
+                <label for="charm-courage"><span lang="ja">勇</span> Courage</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" id="charm-kindness" name="heroBlessing" value="kindness">
+                <label for="charm-kindness"><span lang="ja">慈</span> Kindness</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" id="charm-clever" name="heroBlessing" value="cleverness">
+                <label for="charm-clever"><span lang="ja">智</span> Wit</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" class="woodblock-btn btn-seal" id="btn-seal-1">Stamp Birth Seal</button>
+            <span class="seal-status" id="status-spread-1" aria-live="polite">Awaiting seal</span>
+          </div>
+        </form>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SPREAD 2: THE GIFT OF KIBIDANGO                                    -->
+      <!-- ================================================================== -->
+      <article id="page-2-left" class="book-plaque plaque-page plaque-left" data-spread="2" data-side="left" drawable aria-label="Chapter two: The Gift of Kibidango">
+        <header class="page-head">
+          <span class="chapter-tag"><span lang="ja">第弐景</span> · ACT II</span>
+          <span class="page-numeral" aria-hidden="true">02</span>
+        </header>
+        <h2 class="page-title">The Gift of Kibidango</h2>
+        <p class="story-prose">
+          <span class="drop-cap" aria-hidden="true">G</span>rown swift and brave, <strong data-bind="hero-name">Momotarō</strong> tied a banner stamped with <em data-bind="hero-blessing-label">Courage</em> and set forth past the vermilion torii with warm millet dumplings tucked at his waist.
+        </p>
+        <div class="roster-bar" aria-live="polite">
+          <span class="roster-pill" id="roster-dog">Inu · Dog</span>
+          <span class="roster-pill" id="roster-monkey"><span data-bind="monkey-name">Kōkichi</span> · Monkey</span>
+          <span class="roster-pill" id="roster-pheasant">Kiji · Pheasant</span>
+        </div>
+        <footer class="page-foot">
+          <span class="tab-cue" id="readout-dango-status">Slide the right tab to share a dumpling with each friend</span>
+          <span class="hanko-chip" lang="ja">団子</span>
+        </footer>
+      </article>
+
+      <article id="page-2-right" class="book-plaque plaque-page plaque-right" data-spread="2" data-side="right" drawable aria-label="Kibidango recipe and monkey naming form">
+        <header class="page-head">
+          <span class="chapter-tag">TRAVEL POUCH</span>
+          <button type="button" class="tab-toggle-btn" id="btn-toggle-dango" aria-pressed="false">Roll Dango ▸</button>
+        </header>
+        <h3 id="heading-form-2" class="form-title">Recruit the Companions</h3>
+        <form id="form-spread-2" class="book-form" aria-labelledby="heading-form-2" novalidate>
+          <div class="field-row">
+            <label for="input-monkey-name" class="field-label">
+              Name the Monkey <span class="req-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-monkey-name"
+              name="monkeyName"
+              class="paper-input"
+              value="Kōkichi"
+              required
+              minlength="2"
+              maxlength="16"
+              autocomplete="off"
+              enterkeyhint="next"
+              data-error="err-monkey-name"
+            >
+            <span id="err-monkey-name" class="field-error" role="note">Give your cheeky monkey a name (2–16 chars).</span>
+          </div>
+
+          <fieldset class="choice-fieldset">
+            <legend class="field-legend">Kibidango Flavor</legend>
+            <div class="radio-strip">
+              <div class="radio-pill">
+                <input type="radio" id="flavor-millet" name="dangoFlavor" value="millet" checked>
+                <label for="flavor-millet">Honey Millet</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" id="flavor-matcha" name="dangoFlavor" value="matcha">
+                <label for="flavor-matcha">Matcha Tea</label>
+              </div>
+              <div class="radio-pill">
+                <input type="radio" id="flavor-sesame" name="dangoFlavor" value="sesame">
+                <label for="flavor-sesame">Black Sesame</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="range-row">
+            <label for="input-dango-count" class="field-label">Dumplings packed: <strong id="readout-dango-count">6</strong></label>
+            <input type="range" id="input-dango-count" name="dangoCount" min="3" max="12" step="1" value="6" class="paper-range">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="woodblock-btn btn-seal" id="btn-seal-2">Tie Travel Sash</button>
+            <span class="seal-status" id="status-spread-2" aria-live="polite">6 warm skewers</span>
+          </div>
+        </form>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SPREAD 3: CROSSING THE MIDNIGHT SEA                                -->
+      <!-- ================================================================== -->
+      <article id="page-3-left" class="book-plaque plaque-page plaque-left plaque-sea" data-spread="3" data-side="left" drawable aria-label="Chapter three: Crossing the Midnight Sea">
+        <header class="page-head">
+          <span class="chapter-tag"><span lang="ja">第参景</span> · ACT III</span>
+          <span class="page-numeral" aria-hidden="true">03</span>
+        </header>
+        <h2 class="page-title">The Midnight Sea</h2>
+        <p class="story-prose">
+          <span class="drop-cap" aria-hidden="true">B</span>eneath a glowing paper moon, <strong data-bind="hero-name">Momotarō</strong> hoisted his wooden sail beside Inu, <strong data-bind="monkey-name">Kōkichi</strong>, and swift Kiji. Swelling crests carved in woodblock indigo lifted their skiff toward the spiked black horizon of Onigashima.
+        </p>
+        <p class="story-prose story-prose-compact">
+          Pull the <em>left wave tab</em> to rock the foaming swells. Spin the <em>right brass dial</em> to swing the moonbeam light—watch live 3D shadows slide smoothly straight across these HTML letters.
+        </p>
+        <footer class="page-foot">
+          <button type="button" class="tab-toggle-btn" id="btn-toggle-waves" aria-pressed="false">◂ Surge Waves</button>
+          <span class="hanko-chip hanko-indigo" id="readout-moon-phase">Moon: High</span>
+        </footer>
+      </article>
+
+      <article id="page-3-right" class="book-plaque plaque-page plaque-right plaque-sea" data-spread="3" data-side="right" drawable aria-label="Navigator logbook form">
+        <header class="page-head">
+          <span class="chapter-tag">CAPTAIN’S LOG</span>
+          <button type="button" class="tab-toggle-btn" id="btn-spin-moon">Dial Moon ↻</button>
+        </header>
+        <h3 id="heading-form-3" class="form-title">Christen the Ship</h3>
+        <form id="form-spread-3" class="book-form" aria-labelledby="heading-form-3" novalidate>
+          <div class="field-split">
+            <div class="field-row">
+              <label for="input-ship-name" class="field-label">
+                Vessel Sail Name <span class="req-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="input-ship-name"
+                name="shipName"
+                class="paper-input"
+                value="Peach Wave"
+                required
+                minlength="2"
+                maxlength="16"
+                autocomplete="off"
+                data-error="err-ship-name"
+              >
+              <span id="err-ship-name" class="field-error" role="note">2–16 characters for the sail.</span>
+            </div>
+            <div class="field-row">
+              <label for="select-course" class="field-label">Bearing</label>
+              <select id="select-course" name="seaCourse" class="paper-select">
+                <option value="Moonbeam Straight" selected>Moonbeam Straight</option>
+                <option value="North-East Gale">North-East Gale</option>
+                <option value="Calm Reef Passage">Calm Reef Passage</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="input-dispatch" class="field-label">Scout’s Horizon Note</label>
+            <textarea
+              id="input-dispatch"
+              name="scoutNote"
+              class="paper-textarea"
+              rows="2"
+              maxlength="110"
+            >Lantern glow spotted past the twin basalt fangs.</textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="woodblock-btn btn-seal" id="btn-seal-3">Log Voyage Bearing</button>
+            <span class="seal-status" id="status-spread-3" aria-live="polite">Inked onto 3D sail</span>
+          </div>
+        </form>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SPREAD 4: THE IRON GATE OF ONIGASHIMA                              -->
+      <!-- ================================================================== -->
+      <article id="page-4-left" class="book-plaque plaque-page plaque-left plaque-oni" data-spread="4" data-side="left" drawable aria-label="Chapter four: The Iron Gate of Onigashima">
+        <header class="page-head">
+          <span class="chapter-tag"><span lang="ja">第四景</span> · ACT IV</span>
+          <span class="page-numeral" aria-hidden="true">04</span>
+        </header>
+        <h2 class="page-title">The Iron Gate</h2>
+        <p class="story-prose">
+          <span class="drop-cap" aria-hidden="true">H</span>igh eaves loomed over spiked basalt walls. Swift Kiji dove beneath the pagoda rafters while agile <strong data-bind="monkey-name">Kōkichi</strong> scaled the timber ridge to throw back the heavy crossbar latch!
+        </p>
+        <p class="story-prose story-prose-compact">
+          Caught off guard aboard their own banquet floor, the flustered crimson and indigo Oni tripped over their iron clubs and bowed before <strong data-bind="hero-name">Momotarō</strong> asking for mercy.
+        </p>
+        <footer class="page-foot">
+          <span class="tab-cue" id="readout-gate-state">Iron crossbar bolted — pull top-right tab</span>
+          <span class="hanko-chip" lang="ja">鬼門</span>
+        </footer>
+      </article>
+
+      <article id="page-4-right" class="book-plaque plaque-page plaque-right plaque-oni" data-spread="4" data-side="right" drawable aria-label="Peace treaty proclamation form">
+        <header class="page-head">
+          <span class="chapter-tag">PEACE DECREE</span>
+          <button type="button" class="tab-toggle-btn" id="btn-toggle-gate" aria-pressed="false">Unlatch Gate ▸</button>
+        </header>
+        <h3 id="heading-form-4" class="form-title">The Treaty of Onigashima</h3>
+        <form id="form-spread-4" class="book-form" aria-labelledby="heading-form-4" novalidate>
+          <div class="field-row">
+            <label for="input-vow" class="field-label">
+              Hero’s Proclamation <span class="req-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-vow"
+              name="treatyVow"
+              class="paper-input"
+              value="Return kindness for old pride!"
+              required
+              minlength="3"
+              maxlength="48"
+              data-error="err-vow"
+            >
+            <span id="err-vow" class="field-error" role="note">Write at least 3 characters for your proclamation.</span>
+          </div>
+
+          <fieldset class="choice-fieldset">
+            <legend class="field-legend">Terms Demanded of the Oni</legend>
+            <div class="check-stack">
+              <div class="check-item">
+                <input type="checkbox" id="term-treasure" name="termTreasure" checked>
+                <label for="term-treasure">Return the villagers’ stolen treasures</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" id="term-spare" name="termSpare" checked>
+                <label for="term-spare">Spare the humbled ogres and lift the gate</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" id="term-dango" name="termDango">
+                <label for="term-dango">Share the leftover <span data-bind="dango-flavor-label">honey millet</span> dumplings</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button type="submit" class="woodblock-btn btn-seal" id="btn-seal-4">Seal the Iron Treaty</button>
+            <span class="seal-status" id="status-spread-4" aria-live="polite">Draft pending</span>
+          </div>
+        </form>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- SPREAD 5: THE LANTERN RETURN & CHRONICLE FINALE                    -->
+      <!-- ================================================================== -->
+      <article id="page-5-left" class="book-plaque plaque-page plaque-left plaque-finale" data-spread="5" data-side="left" drawable aria-label="Chapter five: Your custom tale chronicle">
+        <header class="page-head">
+          <span class="chapter-tag"><span lang="ja">大団円</span> · EPILOGUE</span>
+          <span class="page-numeral" aria-hidden="true">05</span>
+        </header>
+        <h2 class="page-title">A Lantern Return</h2>
+        <p class="story-prose story-chronicle">
+          Home across the sea rode <strong data-bind="hero-name">Momotarō</strong> (blessed with <em data-bind="hero-blessing-label">Courage</em>) steering <strong data-bind="ship-name">Peach Wave</strong> along the <span data-bind="sea-course">Moonbeam Straight</span> with faithful Inu, clever <strong data-bind="monkey-name">Kōkichi</strong>, and swift Kiji—fueled by <span data-bind="dango-count">6</span> <span data-bind="dango-flavor-label">honey millet</span> dumplings.
+        </p>
+        <blockquote class="chronicle-quote" id="readout-chronicle-vow">
+          “Return kindness for old pride!”
+        </blockquote>
+        <p class="chronicle-note" id="readout-chronicle-terms">
+          Terms honored: village treasures returned · humbled ogres spared.
+        </p>
+        <footer class="page-foot">
+          <span class="tab-cue">Live DOM text textured straight onto curved cardstock</span>
+          <span class="hanko-chip" lang="ja">祝</span>
+        </footer>
+      </article>
+
+      <article id="page-5-right" class="book-plaque plaque-page plaque-right plaque-finale" data-spread="5" data-side="right" drawable aria-label="Reader colophon guestbook and fold inspector">
+        <header class="page-head">
+          <span class="chapter-tag">COLOPHON</span>
+          <button type="button" class="tab-toggle-btn" id="btn-toggle-chest" aria-pressed="false">Open Chest ▸</button>
+        </header>
+        <h3 id="heading-form-5" class="form-title">Sign This Pop-Up Book</h3>
+        <form id="form-spread-5" class="book-form" aria-labelledby="heading-form-5" novalidate>
+          <div class="field-row">
+            <label for="input-moral" class="field-label">Your Moral of the Tale</label>
+            <textarea
+              id="input-moral"
+              name="moralNote"
+              class="paper-textarea"
+              rows="2"
+              maxlength="120"
+            >Shared sweet dumplings open heavier gates than any spear.</textarea>
+          </div>
+          <div class="field-row">
+            <label for="input-reader-name" class="field-label">
+              Reader Signature <span class="req-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-reader-name"
+              name="readerName"
+              class="paper-input"
+              placeholder="Your name or mark"
+              required
+              minlength="1"
+              maxlength="24"
+              autocomplete="name"
+              data-error="err-reader-name"
+            >
+            <span id="err-reader-name" class="field-error" role="note">Add a short signature before embossing the seal.</span>
+          </div>
+          <div class="form-actions form-actions-tight">
+            <button type="submit" class="woodblock-btn btn-seal" id="btn-seal-5">Emboss Finale Seal</button>
+            <div class="blueprint-toggle">
+              <input type="checkbox" id="toggle-blueprint" name="blueprint">
+              <label for="toggle-blueprint">Fold Blueprint</label>
+            </div>
+          </div>
+        </form>
+      </article>
+
+      <!-- ================================================================== -->
+      <!-- BACK COVER COLOPHON SEAL (When closed at scroll 100%)              -->
+      <!-- ================================================================== -->
+      <article id="page-back" class="book-plaque plaque-back" data-leaf="5" data-side="back" drawable aria-label="Back cover colophon">
+        <div class="cover-frame back-frame">
+          <p class="cover-kicker" lang="ja">めでたし、めでたし</p>
+          <h2 class="back-title">Finis · <span lang="ja">奥付</span></h2>
+          <p class="back-note" id="back-moral-quote">
+            “Shared sweet dumplings open heavier gates than any spear.”
+          </p>
+          <p class="back-credit">
+            This copy honors the voyage of <strong data-bind="hero-name">Momotarō</strong> &amp; <strong data-bind="monkey-name">Kōkichi</strong> aboard <em data-bind="ship-name">Peach Wave</em>.
+          </p>
+          <p class="back-signature-line">
+            Ex Libris: <span id="back-reader-sig">Traveler of the Stream</span>
+          </p>
+          <div class="back-actions">
+            <button type="button" class="woodblock-btn btn-cover-open" id="btn-return-cover">
+              <span aria-hidden="true">↑</span>
+              <span>Close Back to Cover</span>
+            </button>
+          </div>
+          <p class="cover-edition" id="hic-tech-stamp">CRAFTED WITH LIVE HTML-IN-CANVAS</p>
+        </div>
+      </article>
+    </canvas>
+  </main>
+
+  <!-- Native document scroll track generating smooth vertical scroll 0..6 -->
+  <div class="scroll-track" aria-hidden="true"></div>
+
+  <!-- Single polite live announcer region for validation errors & state changes -->
+  <div id="a11y-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

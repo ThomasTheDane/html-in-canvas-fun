@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    TODO(security): For static deployment behind a web server or CDN, also emit
+    HTTP headers: X-Frame-Options: SAMEORIGIN, X-Content-Type-Options: nosniff,
+    Permissions-Policy: camera=(), microphone=(), geolocation=(), and
+    Content-Security-Policy frame-ancestors 'self' (ignored in <meta>).
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>teamLab — Living Digital Art Museums, Tokyo</title>
+  <meta name="description" content="A redesigned interactive showcase for teamLab in Tokyo, rendered with HTML-in-Canvas across three living exhibits: Flowers and People, Crows are Chased, and Drawing on the Water Surface.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-exhibit="flowers">
+  <a href="#exhibition-canvas" class="skip-link">Skip to exhibition stage</a>
+
+  <!-- Minimal floating header — clean Japanese gallery typography, zero clutter -->
+  <header class="site-header">
+    <div class="brand-group">
+      <a href="../index.html" class="back-link" aria-label="Back to all HTML-in-Canvas projects" title="All HTML-in-Canvas projects">
+        <span aria-hidden="true">&#8592;</span>
+      </a>
+      <a href="#flowers" class="brand-mark" id="brand-home-link" aria-label="teamLab — return to opening exhibit">
+        <span class="brand-text">teamLab</span>
+        <svg class="brand-star" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+          <path d="M12 2.2l2.62 6.62 7.08.34-5.48 4.42 1.88 6.82L12 16.58 5.9 20.4l1.88-6.82L2.3 9.16l7.08-.34L12 2.2z" fill="currentColor" />
+        </svg>
+      </a>
+    </div>
+
+    <nav class="exhibit-nav" aria-label="Exhibits">
+      <div class="exhibit-tablist" role="tablist" aria-label="Choose a living exhibition room">
+        <button
+          type="button"
+          id="tab-flowers"
+          class="exhibit-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-flowers"
+          data-exhibit-target="flowers"
+        >
+          <span class="tab-index" aria-hidden="true">01</span>
+          <span class="tab-label">Flowers</span>
+        </button>
+        <button
+          type="button"
+          id="tab-birds"
+          class="exhibit-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-birds"
+          tabindex="-1"
+          data-exhibit-target="birds"
+        >
+          <span class="tab-index" aria-hidden="true">02</span>
+          <span class="tab-label">Birds</span>
+        </button>
+        <button
+          type="button"
+          id="tab-fish"
+          class="exhibit-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-fish"
+          tabindex="-1"
+          data-exhibit-target="fish"
+        >
+          <span class="tab-index" aria-hidden="true">03</span>
+          <span class="tab-label">Fish</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" id="btn-pause" class="header-link" aria-label="Pause background animation">Pause</button>
+      <button type="button" id="btn-visit" class="header-link header-visit">Visit</button>
+    </div>
+  </header>
+
+  <!-- Full-viewport HTML-in-Canvas interactive stage -->
+  <main class="stage-shell" id="stage-shell">
+    <canvas
+      id="exhibition-canvas"
+      layoutsubtree
+      content="drawable"
+      aria-label="Interactive teamLab digital art exhibition stage featuring live blooming flowers, flying birds with fading spatial calligraphy trails, and swimming koi fish in illuminated water"
+    >
+      <!-- ================================================================ -->
+      <!-- EXHIBIT 01: FLOWERS AND PEOPLE (BORDERLESS · AZABUDAI HILLS)     -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-flowers"
+        class="exhibit-page exhibit-page-flowers is-active"
+        role="tabpanel"
+        aria-labelledby="tab-flowers"
+        data-exhibit-panel="flowers"
+        drawable
+      >
+        <p class="exhibit-eyebrow">
+          <span class="eyebrow-num">01</span>
+          <span class="eyebrow-sep" aria-hidden="true">/</span>
+          <span>Borderless &middot; Azabudai Hills</span>
+          <span class="eyebrow-jp" lang="ja">花と人</span>
+        </p>
+
+        <h1 class="exhibit-title">
+          Flowers<br><span class="title-italic">and</span> People
+        </h1>
+
+        <p class="exhibit-desc">
+          A whole year of seasonal blossoms grows, blooms, and scatters in real time. Drift your cursor across the room to awaken petals of light.
+        </p>
+
+        <div class="exhibit-meta">
+          <span>Tokyo &middot; Permanent</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>Daily 08:30 &ndash; 21:00</span>
+        </div>
+
+        <div class="exhibit-actions">
+          <button type="button" class="action-link action-primary" data-action="open-visit" data-venue="borderless">
+            Plan a visit
+          </button>
+          <button type="button" class="action-link action-next" data-exhibit-jump="birds">
+            Next exhibit &mdash; Birds <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- EXHIBIT 02: CROWS ARE CHASED (SPATIAL CALLIGRAPHY)               -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-birds"
+        class="exhibit-page exhibit-page-birds"
+        role="tabpanel"
+        aria-labelledby="tab-birds"
+        data-exhibit-panel="birds"
+        inert
+        drawable
+      >
+        <p class="exhibit-eyebrow">
+          <span class="eyebrow-num">02</span>
+          <span class="eyebrow-sep" aria-hidden="true">/</span>
+          <span>Spatial Calligraphy &middot; Borderless</span>
+          <span class="eyebrow-jp" lang="ja">追われるカラス</span>
+        </p>
+
+        <h2 class="exhibit-title">
+          Crows <span class="title-italic">are</span><br>Chased
+        </h2>
+
+        <p class="exhibit-desc">
+          Three-legged crows of light weave endless paths through darkness, leaving luminous trails that dissolve softly behind their wings.
+        </p>
+
+        <div class="exhibit-meta">
+          <span>Azabudai Hills &middot; Tokyo</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>Real-time flight</span>
+        </div>
+
+        <div class="exhibit-actions">
+          <button type="button" class="action-link action-primary" data-action="open-visit" data-venue="borderless">
+            Plan a visit
+          </button>
+          <button type="button" class="action-link action-next" data-exhibit-jump="fish">
+            Next exhibit &mdash; Fish <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- EXHIBIT 03: DRAWING ON THE WATER SURFACE (PLANETS · TOYOSU)      -->
+      <!-- ================================================================ -->
+      <section
+        id="panel-fish"
+        class="exhibit-page exhibit-page-fish"
+        role="tabpanel"
+        aria-labelledby="tab-fish"
+        data-exhibit-panel="fish"
+        inert
+        drawable
+      >
+        <p class="exhibit-eyebrow">
+          <span class="eyebrow-num">03</span>
+          <span class="eyebrow-sep" aria-hidden="true">/</span>
+          <span>Planets &middot; Toyosu, Tokyo</span>
+          <span class="eyebrow-jp" lang="ja">水面</span>
+        </p>
+
+        <h2 class="exhibit-title">
+          Dance <span class="title-italic">of</span><br>Koi &amp; Water
+        </h2>
+
+        <p class="exhibit-desc">
+          Beneath shimmering water, glowing koi drift toward your hand with quiet curiosity. Click the surface to scatter food and watch them gather.
+        </p>
+
+        <div class="exhibit-meta">
+          <span>Toyosu &middot; Barefoot water room</span>
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span>Daily 09:00 &ndash; 22:00</span>
+        </div>
+
+        <div class="exhibit-actions">
+          <button type="button" class="action-link action-primary" data-action="open-visit" data-venue="planets">
+            Plan a visit
+          </button>
+          <button type="button" class="action-link action-next" data-exhibit-jump="flowers">
+            Return &mdash; Flowers <span aria-hidden="true">&#8594;</span>
+          </button>
+        </div>
+      </section>
+    </canvas>
+  </main>
+
+  <!-- Quiet floating micro-footer cue -->
+  <footer class="stage-footer">
+    <p id="interaction-cue" class="interaction-cue" aria-live="polite">
+      Move slowly to bloom &middot; Sweep to scatter petals
+    </p>
+    <p class="footer-colophon" aria-hidden="true">
+      <span id="room-counter">01 / 03</span>
+    </p>
+  </footer>
+
+  <!-- Light-dismiss native Visit & Tickets sheet -->
+  <dialog id="visit-dialog" class="visit-dialog" closedby="any" aria-labelledby="visit-dialog-title">
+    <div class="visit-sheet">
+      <header class="visit-header">
+        <div>
+          <p class="visit-kicker">Tokyo Museums</p>
+          <h2 id="visit-dialog-title" class="visit-title">Visit teamLab</h2>
+        </div>
+        <button type="button" id="btn-close-visit" class="visit-close" aria-label="Close visit information">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </header>
+
+      <div class="visit-grid">
+        <article class="venue-card" id="venue-borderless">
+          <p class="venue-tag">Permanent &middot; Digital Art Museum</p>
+          <h3 class="venue-name">teamLab Borderless</h3>
+          <p class="venue-jp" lang="ja">麻布台ヒルズ</p>
+          <p class="venue-copy">
+            A museum without a map where flowers, light crows, and waterfalls cross rooms freely.
+          </p>
+          <dl class="venue-details">
+            <div>
+              <dt>Location</dt>
+              <dd>Azabudai Hills Garden Plaza B, B1, Minato-ku, Tokyo</dd>
+            </div>
+            <div>
+              <dt>Hours</dt>
+              <dd>08:30 &ndash; 21:00 (last entry 1 hr prior)</dd>
+            </div>
+            <div>
+              <dt>Admission</dt>
+              <dd>Adult from &yen;3,600 (timed entry)</dd>
+            </div>
+          </dl>
+          <a
+            class="venue-cta"
+            href="https://www.teamlab.art/e/tokyo/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Borderless tickets <span aria-hidden="true">&#8599;</span>
+          </a>
+        </article>
+
+        <article class="venue-card" id="venue-planets">
+          <p class="venue-tag">Through End of 2027 &middot; Body Immersive</p>
+          <h3 class="venue-name">teamLab Planets TOKYO</h3>
+          <p class="venue-jp" lang="ja">豊洲</p>
+          <p class="venue-copy">
+            Walk barefoot through illuminated water surrounded by koi that dissolve into blooms.
+          </p>
+          <dl class="venue-details">
+            <div>
+              <dt>Location</dt>
+              <dd>6-1-16 Toyosu, Koto-ku, Tokyo (1 min from Shin-Toyosu)</dd>
+            </div>
+            <div>
+              <dt>Hours</dt>
+              <dd>09:00 &ndash; 22:00 (last entry 1 hr prior)</dd>
+            </div>
+            <div>
+              <dt>Admission</dt>
+              <dd>Adult from &yen;3,600 (advance booking recommended)</dd>
+            </div>
+          </dl>
+          <a
+            class="venue-cta"
+            href="https://www.teamlab.art/e/planets/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Official Planets tickets <span aria-hidden="true">&#8599;</span>
+          </a>
+        </article>
+      </div>
+
+      <p class="visit-note">
+        Concept redesign showcase built with live HTML-in-Canvas (<code>&lt;canvas content=&quot;drawable&quot;&gt;</code>) and WebGL2 shaders. Drag across any exhibit title or description to select real DOM text inside the artwork.
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
