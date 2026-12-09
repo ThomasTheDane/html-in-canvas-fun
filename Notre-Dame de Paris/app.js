@@ -103,7 +103,7 @@ const WINDOWS_META = [
 const MAX_BAND_INDEX = WINDOWS_META.length - 1;
 
 function syncChromeHeight() {
-  const h = siteChrome ? Math.ceil(siteChrome.getBoundingClientRect().height) : 96;
+  const h = siteChrome ? Math.ceil(siteChrome.getBoundingClientRect().height) : 56;
   document.documentElement.style.setProperty('--chrome-h', `${h}px`);
 }
 syncChromeHeight();
@@ -174,7 +174,7 @@ function updateCameraFraming(cssW, cssH) {
 }
 
 let lastCanvasCssW = stageViewport.clientWidth || window.innerWidth;
-let lastCanvasCssH = stageViewport.clientHeight || Math.max(400, window.innerHeight - 96);
+let lastCanvasCssH = stageViewport.clientHeight || Math.max(400, window.innerHeight - 56);
 
 function applyCanvasPixelSize(cssW, cssH, devW, devH) {
   const safeCssW = Math.max(1, Math.round(cssW));
@@ -1421,39 +1421,7 @@ canvasResizeObserver.observe(
   supportsDevicePixelContentBox ? { box: 'device-pixel-content-box' } : {}
 );
 
-// --- A. Official Crimson Alert Bar Slider ---
-const alertBar = document.getElementById('nd-alert-bar');
-const alertSlides = Array.from(document.querySelectorAll('.alert-slide'));
-const alertCounter = document.getElementById('alert-counter');
-let alertIndex = 1; // Matches official site initial slide 2/3 (fake ticket warning)
-
-function showAlertSlide(nextIdx) {
-  if (!alertSlides.length) return;
-  alertIndex = (nextIdx + alertSlides.length) % alertSlides.length;
-  alertSlides.forEach((slide, i) => {
-    const active = i === alertIndex;
-    slide.classList.toggle('is-active', active);
-    if (active) {
-      slide.removeAttribute('hidden');
-    } else {
-      slide.setAttribute('hidden', '');
-    }
-  });
-  if (alertCounter) {
-    alertCounter.textContent = `${alertIndex + 1}/${alertSlides.length}`;
-  }
-}
-
-document.getElementById('alert-prev')?.addEventListener('click', () => showAlertSlide(alertIndex - 1));
-document.getElementById('alert-next')?.addEventListener('click', () => showAlertSlide(alertIndex + 1));
-document.getElementById('alert-close')?.addEventListener('click', () => {
-  if (alertBar) {
-    alertBar.setAttribute('hidden', '');
-    syncChromeHeight();
-  }
-});
-
-// --- B. FR / EN Language Switcher ---
+// --- A. FR / EN Language Switcher ---
 const I18N_STRINGS = {
   en: {
     hero_title: 'Notre-Dame\nde Paris',
