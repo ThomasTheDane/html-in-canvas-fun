@@ -7,66 +7,9 @@
   <title>The Rainforest of Information — 3D Living DNA Vines &amp; Interactive Canopy</title>
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="./assets/liana_bark.jpg" fetchpriority="high" crossorigin="anonymous">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
-  <!-- Top Botanical Canopy HUD & Quick-Jump Vine Node Navigation -->
-  <header class="canopy-hud" aria-label="Rainforest Canopy Depth and Navigation">
-    <div class="hud-brand">
-      <span class="hud-emblem" aria-hidden="true">🌿</span>
-      <div class="hud-brand-text">
-        <span class="hud-eyebrow">Living 3D Botanical Archive • HTML-in-Canvas</span>
-        <strong id="hud-stage-title" class="hud-stage-title">Crown Canopy: The Rainforest of Information</strong>
-      </div>
-    </div>
-
-    <nav class="hud-vine-nav" aria-label="Sprouting Leaf Sections">
-      <button type="button" class="vine-node-btn is-active" data-step-target="0" aria-current="location" title="Crown Canopy: Golden Poison Frog">
-        <span class="node-dot"></span>
-        <span class="node-label">0. Poison Frog</span>
-      </button>
-      <button type="button" class="vine-node-btn" data-step-target="1" title="Left Vine Leaf 1: Three-Toed Sloth">
-        <span class="node-dot node-left"></span>
-        <span class="node-label">1. Sloth</span>
-      </button>
-      <button type="button" class="vine-node-btn" data-step-target="2" title="Right Vine Leaf 2: Glass Frog">
-        <span class="node-dot node-right"></span>
-        <span class="node-label">2. Glass Frog</span>
-      </button>
-      <button type="button" class="vine-node-btn" data-step-target="3" title="Left Vine Leaf 3: Decoy Spider">
-        <span class="node-dot node-left"></span>
-        <span class="node-label">3. Decoy Spider</span>
-      </button>
-      <button type="button" class="vine-node-btn" data-step-target="4" title="Right Vine Leaf 4: Write Your Name on the Leaf">
-        <span class="node-dot node-right"></span>
-        <span class="node-label">4. Write Name</span>
-      </button>
-      <button type="button" class="vine-node-btn" data-step-target="5" title="Left Vine Leaf 5: Multiple-Choice Rainforest Exam">
-        <span class="node-dot node-left"></span>
-        <span class="node-label">5. Quiz</span>
-      </button>
-      <button type="button" class="vine-node-btn node-fire" data-step-target="6" title="Right Vine Leaf 6: The Burning Rainforest">
-        <span class="node-dot node-right"></span>
-        <span class="node-label">6. Burning Leaf</span>
-      </button>
-      <button type="button" class="vine-node-btn node-braid" data-step-target="7" title="Finale: Braided Vines &amp; Protect the Rainforest">
-        <span class="node-dot"></span>
-        <span class="node-label">7. Act Now</span>
-      </button>
-    </nav>
-
-    <div class="hud-telemetry">
-      <div class="telemetry-pill" title="Current Rainforest Elevation">
-        <span aria-hidden="true">🌡️</span>
-        <span id="hud-depth-readout">Elevation: 65m (Emergent Crown)</span>
-      </div>
-      <button type="button" id="btn-open-arch-modal" class="btn-hud-info">
-        <span aria-hidden="true">✨</span>
-        <span>3D Shader &amp; HIC Info</span>
-      </button>
-    </div>
-  </header>
-
   <!-- Bottom Scrollytelling Prompt & Vine Helix Indicator -->
   <aside class="canopy-footer-bar" aria-live="polite">
     <div class="vine-side-indicator">
@@ -448,38 +391,6 @@
     </canvas>
   </div>
 
-  <!-- Architecture & WebGL Shader Modal Dialog -->
-  <dialog id="arch-dialog" class="arch-dialog" aria-labelledby="arch-dialog-title">
-    <form method="dialog" class="arch-dialog-form">
-      <header class="arch-dialog-header">
-        <h2 id="arch-dialog-title">
-          <span aria-hidden="true">🌿</span>
-          <span>3D Botanical Engine, Custom GLSL Shaders &amp; HTML-in-Canvas</span>
-        </h2>
-        <button type="submit" value="close" class="btn-dialog-close" aria-label="Close dialog">✕</button>
-      </header>
-      <div class="arch-dialog-body">
-        <p>
-          <strong>The Rainforest of Information</strong> combines physically based Three.js rendering with custom vertex/fragment shaders and the <strong>HTML-in-Canvas API</strong>:
-        </p>
-        <ul>
-          <li>
-            <strong>Dual DNA-Helix Twisted Liana Vines:</strong> On both the left and right sides of the viewport, paired <code>TubeGeometry</code> strands twist helically around each other with procedural bark normal maps, mossy patches, aerial root tendrils, and cross-rung nodes. In the finale, the parametric curves converge to <code>x = 0</code>, braiding together and spelling <strong>PROTECT THE RAINFOREST</strong> in 3D vine calligraphy.
-          </li>
-          <li>
-            <strong>Believable 3D Leaf Unfolding &amp; DOM Warping:</strong> Each alternating leaf sprouts from its parent vine via a curved petiole stem. As you scroll, both the 48×48 subdivided 3D leaf mesh and the live HTML DOM card unroll from a tightly curled fiddlehead cylinder into the center of the screen.
-          </li>
-          <li>
-            <strong>Procedural GLSL Fire &amp; Persistent Charred State:</strong> Clicking <em>Ignite This Leaf</em> on Leaf #6 triggers a multi-octave Fractional Brownian Motion (FBM) fire front in GLSL alongside a 3D rising ember particle system and 2D flame canvas. Once consumed, the leaf remains permanently charred in skeletal ash even when you scroll away and return later.
-          </li>
-        </ul>
-      </div>
-      <footer class="arch-dialog-footer">
-        <button type="submit" value="ok" class="btn-botanical btn-emerald">Return to the Canopy</button>
-      </footer>
-    </form>
-  </dialog>
-
   <!-- Scrollable Scrollytelling Track with 8 Snap Sections (0..7) -->
   <main id="scroll-track" class="scroll-track">
     <section id="step-0" class="scroll-step" data-step-number="0" aria-label="Stage 0: Golden Poison Frog Fun Fact"></section>
@@ -492,6 +403,6 @@
     <section id="step-7" class="scroll-step" data-step-number="7" aria-label="Stage 7 Finale: Braided Vines and Protect the Rainforest"></section>
   </main>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

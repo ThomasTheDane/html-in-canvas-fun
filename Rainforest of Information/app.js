@@ -7,15 +7,12 @@ import * as THREE from './vendor/three.module.min.js';
 
 const canvas = document.getElementById('rainforest-canvas');
 const stageViewport = document.getElementById('stage-viewport');
-const hudStageTitle = document.getElementById('hud-stage-title');
-const hudDepthReadout = document.getElementById('hud-depth-readout');
 const scrollGuideText = document.getElementById('scroll-guide-text');
 const pillLeftVine = document.getElementById('pill-left-vine');
 const pillRightVine = document.getElementById('pill-right-vine');
 const hicPipelineBadge = document.getElementById('hic-pipeline-badge');
 
 const leafCards = Array.from(document.querySelectorAll('.hic-leaf-card'));
-const vineNodeButtons = Array.from(document.querySelectorAll('.vine-node-btn'));
 
 // ============================================================================
 // 1. HTML-IN-CANVAS SPEC HELPERS (Modern Web Guidance: apply-webgl-shaders &
@@ -3330,19 +3327,6 @@ document.querySelectorAll('.btn-pledge-action').forEach((btn) => {
   });
 });
 
-vineNodeButtons.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    scrollToStep(Number(btn.dataset.stepTarget || 0));
-  });
-});
-
-const archDialog = document.getElementById('arch-dialog');
-document.getElementById('btn-open-arch-modal')?.addEventListener('click', () => {
-  if (archDialog && typeof archDialog.showModal === 'function') {
-    archDialog.showModal();
-  }
-});
-
 // 3D Raycaster UV Hit-Testing on the Sculpted 3D Leaf Surface (Fallback when !supportsNativeHIC)
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(0, 0);
@@ -3419,8 +3403,6 @@ window.addEventListener('pointercancel', () => {
 
 window.addEventListener('pointerdown', (e) => {
   isPointerPressed = true;
-  // Ignore clicks inside the top HUD or modal dialog
-  if (e.target.closest?.('.canopy-hud') || e.target.closest?.('.arch-dialog')) return;
   if (!supportsNativeHIC) {
     const hit = findLeafHitRegionAtPointer(e.clientX, e.clientY);
     if (hit) {
@@ -3872,8 +3854,6 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   const activeStepIndex = Math.round(smoothScrollStep);
   const activeMeta = STAGE_METADATA[activeStepIndex] || STAGE_METADATA[0];
 
-  if (hudStageTitle) hudStageTitle.textContent = activeMeta.title;
-  if (hudDepthReadout) hudDepthReadout.textContent = `Elevation: ${activeMeta.elevation}`;
   if (scrollGuideText) scrollGuideText.textContent = activeMeta.guide;
 
   if (pillLeftVine) {
@@ -3882,16 +3862,6 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   if (pillRightVine) {
     pillRightVine.classList.toggle('is-sprouting', activeMeta.side === 1 || activeMeta.step === 7);
   }
-
-  vineNodeButtons.forEach((btn, idx) => {
-    const isCurrent = idx === activeStepIndex;
-    btn.classList.toggle('is-active', isCurrent);
-    if (isCurrent) {
-      btn.setAttribute('aria-current', 'location');
-    } else {
-      btn.removeAttribute('aria-current');
-    }
-  });
 
   // 2. Move Camera & Lighting Rig down the Gnarled DNA Liana Vines
   // Smoothly damp parallax and pivot camera lookAt on the active leaf plane (z = 1.45)
