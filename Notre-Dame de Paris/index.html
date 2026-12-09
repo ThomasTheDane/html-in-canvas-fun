@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    TODO(security): In production HTTP deployment, configure response headers:
+    Content-Security-Policy (with per-request style nonces instead of 'unsafe-inline'),
+    X-Frame-Options: DENY, frame-ancestors 'none', X-Content-Type-Options: nosniff,
+    and Permissions-Policy: camera=(), microphone=(), geolocation=().
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>Notre-Dame de Paris — Living Stained Glass &amp; HTML-in-Canvas</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="./assets/window-facade.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- ====================================================================== -->
+  <!-- TOP CATHEDRAL NAVIGATION HUD                                           -->
+  <!-- ====================================================================== -->
+  <header class="cathedral-hud" aria-label="Notre-Dame de Paris Navigation and Controls">
+    <div class="hud-brand">
+      <a href="../index.html" class="hud-back-link" title="Back to HTML-in-Canvas Projects">← Gallery</a>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <div class="hud-title-block">
+        <span class="hud-eyebrow">Cathédrale Notre-Dame de Paris • Free Daily Admission</span>
+        <strong id="hud-window-title" class="hud-window-title">I. Visit &amp; Practical Information — West Façade</strong>
+      </div>
+    </div>
+
+    <nav class="hud-window-nav" aria-label="Cathedral Sections">
+      <button type="button" class="window-nav-btn is-active" data-window-index="0" aria-current="step">
+        <span class="gem-dot gem-gold" aria-hidden="true"></span>
+        <span>I. Visit</span>
+      </button>
+      <button type="button" class="window-nav-btn" data-window-index="1">
+        <span class="gem-dot gem-crimson" aria-hidden="true"></span>
+        <span>II. Pray &amp; Relics</span>
+      </button>
+      <button type="button" class="window-nav-btn" data-window-index="2">
+        <span class="gem-dot gem-cerulean" aria-hidden="true"></span>
+        <span>III. Music &amp; Treasury</span>
+      </button>
+      <button type="button" class="window-nav-btn" data-window-index="3">
+        <span class="gem-dot gem-emerald" aria-hidden="true"></span>
+        <span>IV. History &amp; Support</span>
+      </button>
+    </nav>
+
+    <div class="hud-controls">
+      <button
+        type="button"
+        id="kinetic-mode-btn"
+        class="hud-toggle-btn"
+        aria-pressed="false"
+        title="Toggle between Reading Comfort (gentle glass motion under text) and Full Kinetic glass tilt"
+      >
+        ✦ Reading Calm
+      </button>
+      <span id="hic-mode-pill" class="hic-mode-pill" title="HTML-in-Canvas Pipeline Status">HTML-in-Canvas Ready</span>
+      <a id="svg-inspect-link" class="hud-svg-link" href="./assets/facade-shards.svg" target="_blank" rel="noopener noreferrer">
+        SVG (510 Shards) ↗
+      </a>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- BOTTOM SCROLL CHOREOGRAPHY & SHARD TELEMETRY BAR                       -->
+  <!-- ====================================================================== -->
+  <aside class="cathedral-footer" aria-label="Scroll Transition Progress">
+    <div class="scroll-progress-shell">
+      <span id="footer-phase-label" class="footer-phase-label">
+        Move cursor across the stained glass, explore the tabs &amp; forms, or scroll to shatter &amp; recombine windows
+      </span>
+      <div class="scroll-track-bar" aria-hidden="true">
+        <div id="scroll-track-fill" class="scroll-track-fill"></div>
+      </div>
+      <span id="footer-shard-readout" class="footer-shard-readout">Assembled • 510 Shards Locked</span>
+    </div>
+  </aside>
+
+  <!-- ====================================================================== -->
+  <!-- FULL-VIEWPORT 3D THREE.JS + LIVE HTML-IN-CANVAS STAGE                  -->
+  <!-- ====================================================================== -->
+  <div id="stage-viewport" class="stage-viewport">
+    <canvas
+      id="stained-glass-canvas"
+      content="drawable"
+      layoutsubtree
+      aria-label="Interactive 3D Notre-Dame de Paris stained glass windows with shattering shards and embedded live HTML visitor guide, mass schedules, and interactive forms"
+    >
+      <!-- ================================================================== -->
+      <!-- WINDOW I: VISIT & PRACTICAL INFORMATION (WEST FACADE & ROSE)       -->
+      <!-- ================================================================== -->
+      <article
+        id="hic-left-0"
+        class="hic-glass-panel hic-info-panel theme-gold"
+        data-window="0"
+        data-side="left"
+        drawable
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">I. VISIT • FREE ADMISSION</span>
+          <span class="catalog-code">6 PARVIS NOTRE-DAME</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h1 class="panel-display-title">Notre-Dame de Paris</h1>
+          <p class="panel-subtitle">Reopened to pilgrims &amp; visitors from around the world</p>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="Visitor information sections">
+          <button type="button" class="panel-tab is-active" role="tab" aria-selected="true" data-tab-group="w0" data-tab-target="w0-hours">
+            Hours &amp; Access
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w0" data-tab-target="w0-guide">
+            Guidelines &amp; App
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div id="w0-hours" class="tab-pane is-active" data-tab-pane="w0">
+            <div class="notice-callout notice-gold">
+              <strong>100% Free Cathedral Entry:</strong> Beware of third-party sites selling entry tickets. Walk-up admission is always open; free time slots open 2 days prior.
+            </div>
+
+            <div class="section-label">Cathedral Opening Hours</div>
+            <div class="schedule-list">
+              <div class="schedule-row">
+                <span class="sched-day">Mon – Wed &amp; Fri</span>
+                <strong class="sched-time">7:55 AM – 7:00 PM</strong>
+              </div>
+              <div class="schedule-row is-highlight">
+                <span class="sched-day">Thursday (Late Night)</span>
+                <strong class="sched-time">7:55 AM – 10:00 PM</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">Saturday &amp; Sunday</span>
+                <strong class="sched-time">8:15 AM – 7:30 PM</strong>
+              </div>
+            </div>
+            <p class="micro-note">Last admission 30 minutes before closing. Enter via the Portal of the Last Judgment.</p>
+
+            <div class="section-label">Address &amp; Public Transit</div>
+            <div class="compact-facts">
+              <div class="fact-line"><strong>Address:</strong> 6 Parvis Notre-Dame – Place Jean-Paul II, 75004 Paris (Île de la Cité)</div>
+              <div class="fact-line"><strong>Metro:</strong> Line 4 (<em>Cité</em> / <em>Saint-Michel</em>) • Lines 1 &amp; 11 (<em>Hôtel de Ville</em>) • Line 10 (<em>Cluny–La Sorbonne</em>)</div>
+              <div class="fact-line"><strong>RER &amp; Bus:</strong> RER B &amp; C (<em>Saint-Michel–Notre-Dame</em>) • Bus 47, 72, 75, 87</div>
+            </div>
+          </div>
+
+          <div id="w0-guide" class="tab-pane" data-tab-pane="w0" hidden>
+            <p class="panel-lead">
+              Notre-Dame is a living Catholic cathedral. Every day it welcomes believers for liturgy and visitors exploring its newly restored limestone nave and medieval stained glass.
+            </p>
+            <div class="guide-cards">
+              <div class="guide-item">
+                <strong>Respectful Dress &amp; Silence</strong>
+                <p class="info-note">Please cover shoulders, torso, and thighs, remove hats indoors, and keep voices hushed—especially during services.</p>
+              </div>
+              <div class="guide-item">
+                <strong>Official Companion App (Free)</strong>
+                <p class="info-note">Download <em>Notre-Dame de Paris</em> on iOS &amp; Android for audio tours, itinerary maps, mass times, and pass management.</p>
+              </div>
+              <div class="guide-item">
+                <strong>Accessibility &amp; Security</strong>
+                <p class="info-note">Step-free entrance for visitors with reduced mobility. Suitcases and bags larger than 40 × 30 × 20 cm cannot be admitted.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-action-row">
+          <button type="button" class="btn-glass-action" data-action="ripple" data-window="0">✦ Light Ripple</button>
+          <button type="button" class="btn-glass-action" data-action="wireframe" data-window="0">◈ Lead Seams</button>
+          <button type="button" class="btn-glass-action" data-action="sunlight" data-window="0">☀ Shift Sun</button>
+        </div>
+      </article>
+
+      <!-- WINDOW I: RIGHT INTERACTIVE FREE RESERVATION PANEL -->
+      <section
+        id="hic-right-0"
+        class="hic-glass-panel hic-form-panel theme-gold"
+        data-window="0"
+        data-side="right"
+        drawable
+        aria-labelledby="form-heading-0"
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">FREE TIME-SLOT PASS</span>
+          <span class="catalog-code">LIVE HTML-IN-CANVAS</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 id="form-heading-0" class="panel-form-title">Reserve Free Cathedral Entry</h2>
+          <p class="form-note">
+            Optional but recommended to skip long forecourt queues. Select a slot below to test live DOM rendering directly on 3D stained glass.
+          </p>
+        </div>
+
+        <form id="nd-form-0" class="stained-form" data-window="0" novalidate>
+          <div class="field-group">
+            <label for="visit-name-0">Visitor Full Name</label>
+            <input
+              type="text"
+              id="visit-name-0"
+              name="visitor_name"
+              autocomplete="name"
+              required
+              maxlength="80"
+              placeholder="Marie Laurent"
+            >
+            <div class="error-msg"><span aria-hidden="true">⚠</span> Please enter the lead visitor's name.</div>
+          </div>
+
+          <div class="field-group">
+            <label for="visit-email-0">Confirmation Email</label>
+            <span id="visit-email-hint-0" class="field-hint">Format: visitor@example.com</span>
+            <input
+              type="email"
+              id="visit-email-0"
+              name="visitor_email"
+              autocomplete="email"
+              required
+              maxlength="120"
+              aria-describedby="visit-email-hint-0"
+              aria-errormessage="visit-email-err-0"
+              placeholder="marie.laurent@paris.fr"
+            >
+            <div id="visit-email-err-0" class="error-msg"><span aria-hidden="true">⚠</span> Enter a valid email address for your pass.</div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="visit-day-0">Booking Window</label>
+              <select id="visit-day-0" name="visit_day">
+                <option value="Today">Today (Same-Day)</option>
+                <option value="Tomorrow" selected>Tomorrow</option>
+                <option value="In 2 Days">In 2 Days</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="visit-party-0">Visitors</label>
+              <select id="visit-party-0" name="party_size">
+                <option value="1">1 Visitor</option>
+                <option value="2" selected>2 Visitors</option>
+                <option value="3">3 Visitors</option>
+                <option value="4">4 Visitors</option>
+                <option value="6">6 Visitors (Max)</option>
+              </select>
+            </div>
+          </div>
+
+          <fieldset class="pill-fieldset">
+            <legend>Preferred Entry Slot (Shifts Cathedral Sunlight)</legend>
+            <div class="radio-pill-row cols-2">
+              <div class="radio-pill-item">
+                <input type="radio" id="slot-0900" name="visit_slot" value="09:00 Morning" class="visually-hidden" checked>
+                <label for="slot-0900" class="radio-pill-label">09:00 Morning</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="slot-1230" name="visit_slot" value="12:30 Midday" class="visually-hidden">
+                <label for="slot-1230" class="radio-pill-label">12:30 Midday</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="slot-1530" name="visit_slot" value="15:30 Afternoon" class="visually-hidden">
+                <label for="slot-1530" class="radio-pill-label">15:30 Afternoon</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="slot-2000" name="visit_slot" value="20:00 Thu Nocturne" class="visually-hidden">
+                <label for="slot-2000" class="radio-pill-label">20:00 Thu Late</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-button-row">
+            <button type="submit" class="btn-glass-primary">Reserve Free Pass</button>
+            <button type="reset" class="btn-glass-secondary">Reset</button>
+          </div>
+
+          <div id="form-status-0" class="form-status-banner" role="status" aria-live="polite">
+            Demo pass preview — official reservations open at resa.notredamedeparis.fr.
+          </div>
+        </form>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- WINDOW II: PRAY, MASSES & CROWN OF THORNS (SACRED RELIQUARY)       -->
+      <!-- ================================================================== -->
+      <article
+        id="hic-left-1"
+        class="hic-glass-panel hic-info-panel theme-crimson"
+        data-window="1"
+        data-side="left"
+        drawable
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">II. PRAY &amp; WORSHIP</span>
+          <span class="catalog-code">NO BOOKING FOR MASS</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 class="panel-display-title">Masses &amp; Sacred Relics</h2>
+          <p class="panel-subtitle">Daily Catholic liturgy, reconciliation &amp; veneration of the Crown of Thorns</p>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="Worship and relic schedules">
+          <button type="button" class="panel-tab is-active" role="tab" aria-selected="true" data-tab-group="w1" data-tab-target="w1-weekday">
+            Mon–Fri
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w1" data-tab-target="w1-weekend">
+            Sat &amp; Sun
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w1" data-tab-target="w1-relics">
+            Relics &amp; Confessions
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div id="w1-weekday" class="tab-pane is-active" data-tab-pane="w1">
+            <div class="notice-callout notice-crimson">
+              <strong>Worship Entry:</strong> Free without reservation. Dedicated service queue opens 20 minutes prior opposite the Last Judgment portal.
+            </div>
+
+            <div class="section-label">Monday to Friday Schedule</div>
+            <div class="schedule-list">
+              <div class="schedule-row">
+                <span class="sched-day">08:00 AM</span>
+                <strong class="sched-time">Angelus &amp; Morning Mass</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">12:00 PM</span>
+                <strong class="sched-time">Angelus &amp; Midday Mass</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">03:00 PM</span>
+                <strong class="sched-time">Rosary Prayer</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">05:30 PM</span>
+                <strong class="sched-time">Choral Vespers</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">06:00 PM</span>
+                <strong class="sched-time">Evening Mass &amp; Angelus</strong>
+              </div>
+              <div class="schedule-row is-highlight">
+                <span class="sched-day">Thu 06:45 PM</span>
+                <strong class="sched-time">Eucharistic Adoration</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="w1-weekend" class="tab-pane" data-tab-pane="w1" hidden>
+            <div class="section-label">Saturday Services</div>
+            <div class="schedule-list compact">
+              <div class="schedule-row">
+                <span class="sched-day">08:30 &amp; 12:00</span>
+                <strong class="sched-time">Angelus &amp; Mass</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">15:00 • 17:15</span>
+                <strong class="sched-time">Rosary • First Vespers</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">18:00</span>
+                <strong class="sched-time">Anticipated Mass &amp; Angelus</strong>
+              </div>
+            </div>
+
+            <div class="section-label">Sunday Services</div>
+            <div class="schedule-list compact">
+              <div class="schedule-row">
+                <span class="sched-day">08:30 • 09:30</span>
+                <strong class="sched-time">Morning Mass • Lauds</strong>
+              </div>
+              <div class="schedule-row is-highlight">
+                <span class="sched-day">10:00 AM</span>
+                <strong class="sched-time">Gregorian Chant Mass</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">11:30 • 17:15</span>
+                <strong class="sched-time">Midday Mass • Vespers</strong>
+              </div>
+              <div class="schedule-row is-highlight">
+                <span class="sched-day">06:00 PM</span>
+                <strong class="sched-time">Diocesan Mass</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="w1-relics" class="tab-pane" data-tab-pane="w1" hidden>
+            <div class="guide-cards">
+              <div class="guide-item">
+                <strong>Veneration of the Holy Crown of Thorns</strong>
+                <p class="info-note">Acquired by King Louis IX (Saint Louis) in 1239. Formal veneration every <strong>1st Friday of the month (3:00–5:00 PM)</strong> and every Friday during Lent. Displayed on other Fridays <strong>3:00–6:30 PM</strong>. Free admission.</p>
+              </div>
+              <div class="guide-item">
+                <strong>Sacrament of Reconciliation (Confessions)</strong>
+                <p class="info-note"><strong>Monday – Saturday:</strong> 10:00 AM – 12:00 PM &amp; 2:00 PM – 6:00 PM.<br><strong>Sunday:</strong> 4:00 PM – 6:00 PM inside the cathedral chapels.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-action-row">
+          <button type="button" class="btn-glass-action" data-action="ripple" data-window="1">🕯 Halo Ripple</button>
+          <button type="button" class="btn-glass-action" data-action="wireframe" data-window="1">◈ Lead Seams</button>
+          <button type="button" class="btn-glass-action" data-jump-window="2">Music &amp; Treasury ↓</button>
+        </div>
+      </article>
+
+      <!-- WINDOW II: RIGHT VOTIVE CANDLE & MASS INTENTION PANEL -->
+      <section
+        id="hic-right-1"
+        class="hic-glass-panel hic-form-panel theme-crimson"
+        data-window="1"
+        data-side="right"
+        drawable
+        aria-labelledby="form-heading-1"
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">SANCTUARY OFFERING</span>
+          <span id="candle-counter-chip" class="catalog-code">🕯 1,248 LIT TODAY</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 id="form-heading-1" class="panel-form-title">Light a Candle or Offer a Mass</h2>
+          <p class="form-note">
+            Entrust a prayer intention or light a cathedral candle. Switch the sanctuary atmosphere to shift the stained glass lighting live.
+          </p>
+        </div>
+
+        <form id="nd-form-1" class="stained-form" data-window="1" novalidate>
+          <fieldset class="pill-fieldset">
+            <legend>Offering Type</legend>
+            <div class="radio-pill-row cols-3">
+              <div class="radio-pill-item">
+                <input type="radio" id="offer-candle" name="offering_type" value="Votive Candle" class="visually-hidden" checked>
+                <label for="offer-candle" class="radio-pill-label">🕯 Candle</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="offer-mass" name="offering_type" value="Mass Intention" class="visually-hidden">
+                <label for="offer-mass" class="radio-pill-label">✝ Mass</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="offer-prayer" name="offering_type" value="Prayer Note" class="visually-hidden">
+                <label for="offer-prayer" class="radio-pill-label">✦ Prayer</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="pilgrim-name-1">Your Name (or "Anonymous")</label>
+            <input
+              type="text"
+              id="pilgrim-name-1"
+              name="pilgrim_name"
+              autocomplete="name"
+              required
+              maxlength="80"
+              placeholder="Claire Moreau"
+            >
+            <div class="error-msg"><span aria-hidden="true">⚠</span> Please enter a name or "Anonymous".</div>
+          </div>
+
+          <fieldset class="pill-fieldset">
+            <legend>Sanctuary Backlight Atmosphere</legend>
+            <div class="radio-pill-row cols-3">
+              <div class="radio-pill-item">
+                <input type="radio" id="mood-vesper" name="sanctuary_mood" value="vesper" class="visually-hidden" checked>
+                <label for="mood-vesper" class="radio-pill-label">Vesper Gold</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="mood-matins" name="sanctuary_mood" value="matins" class="visually-hidden">
+                <label for="mood-matins" class="radio-pill-label">Matins Blue</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="mood-rose" name="sanctuary_mood" value="rose" class="visually-hidden">
+                <label for="mood-rose" class="radio-pill-label">Crimson Rose</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="prayer-note-1">Intention or Dedication</label>
+            <textarea
+              id="prayer-note-1"
+              name="prayer_note"
+              rows="2"
+              maxlength="180"
+              placeholder="In gratitude and peace for loved ones..."
+            ></textarea>
+          </div>
+
+          <div class="form-button-row">
+            <button type="submit" class="btn-glass-primary">Light Votive Candle</button>
+            <button type="reset" class="btn-glass-secondary">Clear</button>
+          </div>
+
+          <div id="form-status-1" class="form-status-banner" role="status" aria-live="polite">
+            Choose an atmosphere or submit to ignite a luminous ripple across the reliquary shards.
+          </div>
+        </form>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- WINDOW III: LITURGY, MUSIC & TREASURY (GRAND ORGAN & EMMANUEL)     -->
+      <!-- ================================================================== -->
+      <article
+        id="hic-left-2"
+        class="hic-glass-panel hic-info-panel theme-cerulean"
+        data-window="2"
+        data-side="left"
+        drawable
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">III. MUSIC &amp; TREASURY</span>
+          <span class="catalog-code">7,952 PIPES • 21 BELLS</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 class="panel-display-title">Sacred Music &amp; Treasury</h2>
+          <p class="panel-subtitle">The Grand Organ, Great Bourdon Emmanuel &amp; Sacristy Treasury</p>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="Music, bells, and treasury sections">
+          <button type="button" class="panel-tab is-active" role="tab" aria-selected="true" data-tab-group="w2" data-tab-target="w2-organ">
+            Grand Organ
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w2" data-tab-target="w2-bells">
+            21 Bells
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w2" data-tab-target="w2-treasury">
+            Treasury (€12)
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div id="w2-organ" class="tab-pane is-active" data-tab-pane="w2">
+            <p class="panel-lead">
+              Perched beneath the western rose window, Notre-Dame's iconic <strong>Grand Organ</strong> boasts nearly <strong>8,000 pipes</strong>—each individually dismantled, cleaned, and re-voiced for the reopening.
+            </p>
+            <div class="guide-cards">
+              <div class="guide-item">
+                <strong>Titular Organists &amp; Choir Organ</strong>
+                <p class="info-note">Played by Olivier Latry, Vincent Dubois, Thierry Escaich, and Thibault Fajoles for solemn masses and recitals, paired with the Choir Organ for daily offices.</p>
+              </div>
+              <div class="guide-item">
+                <strong>Maîtrise Notre-Dame de Paris</strong>
+                <p class="info-note">The cathedral's historic resident vocal school and choir sings daily liturgies, Gregorian chant, and evening sacred concerts.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="w2-bells" class="tab-pane" data-tab-pane="w2" hidden>
+            <p class="panel-lead">
+              Notre-Dame's belfries house <strong>21 bronze bells</strong>—anchored by the legendary <strong>13-tonne bourdon <em>Emmanuel</em></strong> in the South Tower.
+            </p>
+            <div class="metrics-grid cols-2">
+              <div class="metric-chip">
+                <span class="metric-label">Bourdon Emmanuel</span>
+                <strong class="metric-value">13 Tonnes • 1686</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Pitch &amp; Patron</span>
+                <strong class="metric-value">F♯ • Louis XIV</strong>
+              </div>
+            </div>
+            <p class="info-note spaced-note">
+              Spared from melting during the French Revolution, <em>Emmanuel</em> tolls only for major Christian feasts (Christmas, Easter, Pentecost) and historic moments in the life of Paris and France.
+            </p>
+          </div>
+
+          <div id="w2-treasury" class="tab-pane" data-tab-pane="w2" hidden>
+            <p class="panel-lead">
+              Located in the Gothic sacristy, the <strong>Cathedral Treasury</strong> safeguards sacred goldsmithing, historic vestments, manuscripts, and reliquaries.
+            </p>
+            <div class="schedule-list compact">
+              <div class="schedule-row">
+                <span class="sched-day">Mon – Fri (Thu)</span>
+                <strong class="sched-time">9:00–18:00 (20:30)</strong>
+              </div>
+              <div class="schedule-row">
+                <span class="sched-day">Saturday • Sunday</span>
+                <strong class="sched-time">9:30–18:00 • 13:00–18:30</strong>
+              </div>
+              <div class="schedule-row is-highlight">
+                <span class="sched-day">Tickets (at desk)</span>
+                <strong class="sched-time">€12 Full • €6 Reduced</strong>
+              </div>
+            </div>
+            <p class="micro-note">Reduced: under 18, students, job seekers. Free: under 5, disabilities + 1 companion, ICOM, clergy. Last entry 30 min prior.</p>
+          </div>
+        </div>
+
+        <div class="panel-action-row">
+          <button type="button" class="btn-glass-action" data-action="bell" data-window="2">🔔 Toll Emmanuel</button>
+          <button type="button" class="btn-glass-action" data-action="wireframe" data-window="2">◈ Lead Seams</button>
+          <button type="button" class="btn-glass-action" data-jump-window="3">History &amp; Support ↓</button>
+        </div>
+      </article>
+
+      <!-- WINDOW III: RIGHT SACRED ACOUSTICS & RECITAL DISPATCH PANEL -->
+      <section
+        id="hic-right-2"
+        class="hic-glass-panel hic-form-panel theme-cerulean"
+        data-window="2"
+        data-side="right"
+        drawable
+        aria-labelledby="form-heading-2"
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">MUSIQUE SACRÉE</span>
+          <span class="catalog-code">ACOUSTIC GLASS DEMO</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 id="form-heading-2" class="panel-form-title">Cathedral Sound &amp; Recitals</h2>
+          <p class="form-note">
+            Resonate the stained glass with synthesized cathedral acoustics, or subscribe to concert &amp; Treasury dispatches.
+          </p>
+        </div>
+
+        <div class="acoustic-bar">
+          <button type="button" class="btn-acoustic" data-sound="organ" data-window="2">🎹 Grand Organ Chord</button>
+          <button type="button" class="btn-acoustic" data-sound="bell" data-window="2">🔔 Bourdon F♯ Chime</button>
+        </div>
+
+        <form id="nd-form-2" class="stained-form" data-window="2" novalidate>
+          <div class="field-group">
+            <label for="music-name-2">Patron / Listener Name</label>
+            <input
+              type="text"
+              id="music-name-2"
+              name="music_name"
+              autocomplete="name"
+              required
+              maxlength="80"
+              placeholder="Henri Delacroix"
+            >
+            <div class="error-msg"><span aria-hidden="true">⚠</span> Please enter your name for the recital list.</div>
+          </div>
+
+          <div class="field-group">
+            <label for="music-email-2">Program Dispatch Email</label>
+            <span id="music-email-hint-2" class="field-hint">Format: listener@domain.org</span>
+            <input
+              type="email"
+              id="music-email-2"
+              name="music_email"
+              autocomplete="email"
+              required
+              maxlength="120"
+              aria-describedby="music-email-hint-2"
+              aria-errormessage="music-email-err-2"
+              placeholder="henri@musique-paris.fr"
+            >
+            <div id="music-email-err-2" class="error-msg"><span aria-hidden="true">⚠</span> Enter a valid email address.</div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="music-program-2">Program Focus</label>
+              <select id="music-program-2" name="program">
+                <option value="Organ Recitals">Evening Organ Recitals</option>
+                <option value="Maîtrise Choir">Maîtrise Choral Concerts</option>
+                <option value="Treasury Tour">Treasury &amp; Relics Guide</option>
+                <option value="Gregorian Mass">Sunday Gregorian Mass</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="glass-refract-2">Glass Refraction</label>
+              <select id="glass-refract-2" name="refraction">
+                <option value="crown">Crown Glass (1.54)</option>
+                <option value="grisaille">Soft Grisaille (1.46)</option>
+                <option value="antique">Deep Medieval (1.88)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-button-row">
+            <button type="submit" class="btn-glass-primary">Request Season Guide</button>
+            <button type="reset" class="btn-glass-secondary">Clear</button>
+          </div>
+
+          <div id="form-status-2" class="form-status-banner" role="status" aria-live="polite">
+            Click either acoustic button above to send a harmonic shockwave across the 510 shards.
+          </div>
+        </form>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- WINDOW IV: UNDERSTAND — HISTORY, ARCHITECTURE & SUPPORT (SPIRE)    -->
+      <!-- ================================================================== -->
+      <article
+        id="hic-left-3"
+        class="hic-glass-panel hic-info-panel theme-emerald"
+        data-window="3"
+        data-side="left"
+        drawable
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">IV. UNDERSTAND HERITAGE</span>
+          <span class="catalog-code">1163 – PRESENT</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 class="panel-display-title">860 Years of Gothic Light</h2>
+          <p class="panel-subtitle">Architecture, history &amp; the international 2019–2024 restoration</p>
+        </div>
+
+        <div class="panel-tabs" role="tablist" aria-label="History and architecture sections">
+          <button type="button" class="panel-tab is-active" role="tab" aria-selected="true" data-tab-group="w3" data-tab-target="w3-timeline">
+            Timeline
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w3" data-tab-target="w3-specs">
+            Architecture
+          </button>
+          <button type="button" class="panel-tab" role="tab" aria-selected="false" data-tab-group="w3" data-tab-target="w3-rebirth">
+            2024 Rebirth
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <div id="w3-timeline" class="tab-pane is-active" data-tab-pane="w3">
+            <div class="timeline-list">
+              <div class="timeline-row">
+                <strong class="tl-year">1163</strong>
+                <span class="tl-desc">Foundation stone laid under Bishop Maurice de Sully on Île de la Cité.</span>
+              </div>
+              <div class="timeline-row">
+                <strong class="tl-year">1239</strong>
+                <span class="tl-desc">Saint Louis brings the Relics of the Passion &amp; Crown of Thorns.</span>
+              </div>
+              <div class="timeline-row">
+                <strong class="tl-year">c. 1345</strong>
+                <span class="tl-desc">Flying buttresses, three medieval rose windows &amp; towers completed.</span>
+              </div>
+              <div class="timeline-row">
+                <strong class="tl-year">1844–64</strong>
+                <span class="tl-desc">Viollet-le-Duc's restoration raises the iconic spire &amp; chimeras.</span>
+              </div>
+              <div class="timeline-row">
+                <strong class="tl-year">Apr 2019</strong>
+                <span class="tl-desc">Fire destroys the medieval roof truss &amp; spire; vaults and relics saved.</span>
+              </div>
+              <div class="timeline-row is-highlight">
+                <strong class="tl-year">Dec 2024</strong>
+                <span class="tl-desc">Grand reopening after 5 years of extraordinary international craft.</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="w3-specs" class="tab-pane" data-tab-pane="w3" hidden>
+            <p class="panel-lead">
+              A pinnacle of French Gothic engineering, pioneering flying buttresses to lift stone vaults 33 meters high and open walls to nearly 1,000 m² of stained glass.
+            </p>
+            <div class="metrics-grid cols-2">
+              <div class="metric-chip">
+                <span class="metric-label">Length × Width</span>
+                <strong class="metric-value">128 m × 48 m</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Twin Towers</span>
+                <strong class="metric-value">69 m (226 ft)</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Spire (Flèche)</span>
+                <strong class="metric-value">93 m (305 ft)</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Nave Vaults</span>
+                <strong class="metric-value">33 m (108 ft)</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">North &amp; South Rose</span>
+                <strong class="metric-value">13.1 m Diameter</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">West Rose Window</span>
+                <strong class="metric-value">9.7 m Diameter</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="w3-rebirth" class="tab-pane" data-tab-pane="w3" hidden>
+            <div class="guide-cards">
+              <div class="guide-item">
+                <strong>2,000+ Artisans &amp; "The Forest" Reborn</strong>
+                <p class="info-note">Master carpenters hand-hewed 1,200 French oak beams using medieval axes to faithfully reconstruct the roof framework and Viollet-le-Duc's spire crowned with a new golden rooster.</p>
+              </div>
+              <div class="guide-item">
+                <strong>Luminous Stone &amp; Cleansed Glass</strong>
+                <p class="info-note">Centuries of candle soot were lifted from 42,000 m² of pale Lutetian limestone and medieval rose windows, revealing Notre-Dame brighter than living memory.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-action-row">
+          <button type="button" class="btn-glass-action" data-action="ripple" data-window="3">✦ Spire Ripple</button>
+          <button type="button" class="btn-glass-action" data-action="wireframe" data-window="3">◈ Lead Seams</button>
+          <button type="button" class="btn-glass-action" data-jump-window="0">↑ Back to Visit</button>
+        </div>
+      </article>
+
+      <!-- WINDOW IV: RIGHT SUPPORT & PRESERVATION PLEDGE PANEL -->
+      <section
+        id="hic-right-3"
+        class="hic-glass-panel hic-form-panel theme-emerald"
+        data-window="3"
+        data-side="right"
+        drawable
+        aria-labelledby="form-heading-3"
+      >
+        <div class="leaded-corner corner-tl" aria-hidden="true"></div>
+        <div class="leaded-corner corner-tr" aria-hidden="true"></div>
+
+        <header class="panel-header">
+          <span class="shard-badge">SUPPORT NOTRE-DAME</span>
+          <span class="catalog-code">LIVE HTML-IN-CANVAS</span>
+        </header>
+
+        <div class="panel-heading-block">
+          <h2 id="form-heading-3" class="panel-form-title">Preserve for Future Centuries</h2>
+          <p class="form-note">
+            Exterior flying buttress conservation and cultural stewardship continue beyond reopening. (Interactive demo — official gifts at notredamedeparis.fr.)
+          </p>
+        </div>
+
+        <form id="nd-form-3" class="stained-form" data-window="3" novalidate>
+          <div class="field-group">
+            <label for="fund-select-3">Preservation Designation</label>
+            <select id="fund-select-3" name="fund">
+              <option value="Exterior Buttresses & Stonework">Exterior Buttresses &amp; Stonework</option>
+              <option value="Medieval Rose Windows & Glass">Medieval Rose Windows &amp; Glass</option>
+              <option value="Sacred Music & Grand Organ">Sacred Music &amp; Grand Organ</option>
+              <option value="Cathedral Welcome & Upkeep">Cathedral Welcome &amp; Upkeep</option>
+            </select>
+          </div>
+
+          <fieldset class="pill-fieldset">
+            <legend>Pledge Tier (Demo Preview)</legend>
+            <div class="radio-pill-row cols-4">
+              <div class="radio-pill-item">
+                <input type="radio" id="tier-15" name="pledge_tier" value="€15" class="visually-hidden">
+                <label for="tier-15" class="radio-pill-label">€15</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="tier-35" name="pledge_tier" value="€35" class="visually-hidden" checked>
+                <label for="tier-35" class="radio-pill-label">€35</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="tier-75" name="pledge_tier" value="€75" class="visually-hidden">
+                <label for="tier-75" class="radio-pill-label">€75</label>
+              </div>
+              <div class="radio-pill-item">
+                <input type="radio" id="tier-150" name="pledge_tier" value="€150" class="visually-hidden">
+                <label for="tier-150" class="radio-pill-label">€150</label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="patron-name-3">Patron Name</label>
+              <input
+                type="text"
+                id="patron-name-3"
+                name="patron_name"
+                autocomplete="name"
+                required
+                maxlength="80"
+                placeholder="Sophie Renard"
+              >
+              <div class="error-msg"><span aria-hidden="true">⚠</span> Name required.</div>
+            </div>
+
+            <div class="field-group">
+              <label for="patron-email-3">Email</label>
+              <input
+                type="email"
+                id="patron-email-3"
+                name="patron_email"
+                autocomplete="email"
+                required
+                maxlength="120"
+                placeholder="sophie@paris.org"
+              >
+              <div class="error-msg"><span aria-hidden="true">⚠</span> Valid email required.</div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="patron-motto-3">Inscription Dedication (Optional)</label>
+            <input
+              type="text"
+              id="patron-motto-3"
+              name="dedication"
+              maxlength="120"
+              placeholder="Lux in tenebris — for generations to come..."
+            >
+          </div>
+
+          <div class="form-button-row">
+            <button type="submit" class="btn-glass-primary">Inscribe Patron Pledge</button>
+            <button type="button" class="btn-glass-secondary" data-jump-window="0">↑ Top</button>
+          </div>
+
+          <div id="form-status-3" class="form-status-banner" role="status" aria-live="polite">
+            Scroll up or down anytime to shatter &amp; recombine all four Notre-Dame windows.
+          </div>
+        </form>
+      </section>
+    </canvas>
+  </div>
+
+  <!-- Native Document Scroll Spacer Driving the 4-Window Shard Explosion Choreography -->
+  <main id="scroll-driver" class="scroll-driver" aria-hidden="true">
+    <div class="scroll-section" data-step="0"></div>
+    <div class="scroll-section" data-step="1"></div>
+    <div class="scroll-section" data-step="2"></div>
+    <div class="scroll-section" data-step="3"></div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

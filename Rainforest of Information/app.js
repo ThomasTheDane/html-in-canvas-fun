@@ -18,60 +18,22 @@ const leafCards = Array.from(document.querySelectorAll('.hic-leaf-card'));
 const vineNodeButtons = Array.from(document.querySelectorAll('.vine-node-btn'));
 
 // ============================================================================
-// 1. HTML-IN-CANVAS FEATURE DETECTION & INVISIBLE HIT-TEST OVERLAY SETUP
+// 1. HTML-IN-CANVAS SPEC HELPERS (Modern Web Guidance: apply-webgl-shaders &
+//    interactive-content-in-3d-scenes)
 // ============================================================================
 
-const supportsNativeHIC =
-  ('content' in HTMLCanvasElement.prototype ||
-    'layoutSubtree' in HTMLCanvasElement.prototype ||
-    typeof canvas.updateElementGeometry === 'function') &&
-  (typeof canvas.getElementImageDefaultSize === 'function' ||
-    typeof canvas.captureElementImage === 'function' ||
-    typeof (canvas.getContext('webgl2') || canvas.getContext('webgl'))?.texElementSubImage2D ===
-      'function');
+let supportsNativeHIC = false;
 
-if (!supportsNativeHIC) {
-  // Place the DOM elements in an invisible hit-test & accessibility overlay
-  // (`opacity: 0.001` in CSS) so NO flat CSS card ever covers the 3D scene;
-  // all visual rendering happens 100% on the 3D sculpted leaf model in WebGL!
-  const fallbackLayer = document.createElement('div');
-  fallbackLayer.id = 'hic-fallback-layer';
-  fallbackLayer.className = 'hic-fallback-layer';
-  stageViewport.insertBefore(fallbackLayer, canvas.nextSibling);
-  leafCards.forEach((card) => {
-    fallbackLayer.appendChild(card);
-  });
-  if (hicPipelineBadge) {
-    hicPipelineBadge.textContent = '3D Sculpted Leaf Model + Live HTML-in-Canvas Texture Active';
-  }
-} else if (hicPipelineBadge) {
-  hicPipelineBadge.textContent =
-    'Native HTML-in-Canvas (texElementSubImage2D + updateElementGeometry) Active';
-}
-
-// HTML-in-Canvas Spec Helpers (`apply-webgl-shaders` & `interactive-content-in-3d-scenes`)
+// Returns the element's size in canvas grid pixels, or null if the element
+// has no paint record yet.
 function getElementImageSize(targetCanvas, element) {
-  if (typeof targetCanvas.getElementImageDefaultSize === 'function') {
-    try {
-      const size = targetCanvas.getElementImageDefaultSize(element);
-      if (size && size.width > 0 && size.height > 0) {
-        return {
-          width: Math.ceil(size.width),
-          height: Math.ceil(size.height)
-        };
-      }
-    } catch (_err) {
-      // Fall through to captureElementImage or CSS box fallback
-    }
-  }
-
   if (typeof targetCanvas.captureElementImage === 'function') {
     let elementImage;
     try {
       elementImage = targetCanvas.captureElementImage(element);
     } catch (_err) {
       if (typeof targetCanvas.requestPaint === 'function') {
-        targetCanvas.requestPaint();
+        targetCanvas.requestPaint(); // No paint record yet: retry on the next paint event.
       }
       return null;
     }
@@ -80,15 +42,32 @@ function getElementImageSize(targetCanvas, element) {
     if (typeof elementImage.close === 'function') {
       elementImage.close();
     }
-    return width > 0 && height > 0 ? { width, height } : null;
+    if (width > 0 && height > 0) {
+      return { width, height };
+    }
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.ceil((element.offsetWidth || 650) * dpr);
-  const h = Math.ceil((element.offsetHeight || 400) * dpr);
-  return w > 0 && h > 0 ? { width: w, height: h } : null;
+  if (typeof targetCanvas.getElementImageDefaultSize === 'function') {
+    try {
+      const size = targetCanvas.getElementImageDefaultSize(element);
+      const width = Math.ceil(size?.width || 0);
+      const height = Math.ceil(size?.height || 0);
+      if (width > 0 && height > 0) {
+        return { width, height };
+      }
+    } catch (_err) {
+      if (typeof targetCanvas.requestPaint === 'function') {
+        targetCanvas.requestPaint();
+      }
+      return null;
+    }
+  }
+
+  return null;
 }
 
+// Binds the texture and allocates mutable RGBA8 storage on the first upload
+// or whenever the element's canvas-grid size changes.
 function allocateElementTexture(glContext, texture, state, width, height) {
   glContext.bindTexture(glContext.TEXTURE_2D, texture);
   if (state.width === width && state.height === height) return;
@@ -112,26 +91,20 @@ function allocateElementTexture(glContext, texture, state, width, height) {
   state.height = height;
 }
 
+// Uploads the drawable element into a pre-allocated WebGL2 texture.
 function uploadElementWebGL(glContext, targetCanvas, texture, element, state) {
   const size = getElementImageSize(targetCanvas, element);
   if (!size) return false;
   const { width, height } = size;
 
+  renderer.state.activeTexture(glContext.TEXTURE0);
   allocateElementTexture(glContext, texture, state, width, height);
   glContext.pixelStorei(glContext.UNPACK_FLIP_Y_WEBGL, false);
   glContext.texElementSubImage2D(glContext.TEXTURE_2D, 0, 0, 0, element, { width, height });
   return true;
 }
 
-/**
- * Constructs a clean 2D affine `DOMMatrix` (`is2D === true`, `m44 === 1`, `m33 === 1`)
- * that maps the drawable element's border-box `(0, 0) -> (offsetWidth, offsetHeight)`
- * directly onto its perspective-projected 3D leaf quad on the canvas in CSS pixels.
- */
-function computeCanvasTransform(element, tlScreen, trScreen, blScreen) {
-  const width = Math.max(1, element.offsetWidth || 650);
-  const height = Math.max(1, element.offsetHeight || 400);
-
+function computeAffineCanvasTransform(width, height, tlScreen, trScreen, blScreen) {
   const canvasTransform = new DOMMatrix();
   canvasTransform.a = (trScreen.x - tlScreen.x) / width;
   canvasTransform.b = (trScreen.y - tlScreen.y) / width;
@@ -140,6 +113,68 @@ function computeCanvasTransform(element, tlScreen, trScreen, blScreen) {
   canvasTransform.e = tlScreen.x;
   canvasTransform.f = tlScreen.y;
   return canvasTransform;
+}
+
+/**
+ * Computes a normalized planar projective homography `DOMMatrix` (with graceful
+ * 2D affine fallback) that maps the drawable element's border box
+ * `(0, 0) -> (offsetWidth, offsetHeight)` onto its perspective-projected 3D leaf
+ * quad corners `(tl, tr, br, bl)` in canvas CSS pixels.
+ */
+function computeCanvasTransform(element, tlScreen, trScreen, brScreen, blScreen) {
+  const width = Math.max(1, element.offsetWidth || 650);
+  const height = Math.max(1, element.offsetHeight || 400);
+
+  const x0 = tlScreen.x;
+  const y0 = tlScreen.y;
+  const x1 = trScreen.x;
+  const y1 = trScreen.y;
+  const x2 = brScreen.x;
+  const y2 = brScreen.y;
+  const x3 = blScreen.x;
+  const y3 = blScreen.y;
+
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dy3 = y0 - y1 + y2 - y3;
+
+  const det = dx1 * dy2 - dx2 * dy1;
+  if (Math.abs(det) < 1e-3) {
+    return computeAffineCanvasTransform(width, height, tlScreen, trScreen, blScreen);
+  }
+
+  const g = (dx3 * dy2 - dx2 * dy3) / det;
+  const k = (dx1 * dy3 - dx3 * dy1) / det;
+  const minW = Math.min(1, 1 + g, 1 + k, 1 + g + k);
+  if (
+    !Number.isFinite(g) ||
+    !Number.isFinite(k) ||
+    minW < 0.2 ||
+    Math.abs(g) > 2.5 ||
+    Math.abs(k) > 2.5
+  ) {
+    return computeAffineCanvasTransform(width, height, tlScreen, trScreen, blScreen);
+  }
+
+  const a = x1 - x0 + g * x1;
+  const b = x3 - x0 + k * x3;
+  const c = x0;
+  const d = y1 - y0 + g * y1;
+  const e = y3 - y0 + k * y3;
+  const f = y0;
+
+  const invW = 1 / width;
+  const invH = 1 / height;
+
+  return new DOMMatrix([
+    a * invW, d * invW, 0, g * invW,
+    b * invH, e * invH, 0, k * invH,
+    0, 0, 1, 0,
+    c, f, 0, 1
+  ]);
 }
 
 // ============================================================================
@@ -230,6 +265,37 @@ renderer.toneMappingExposure = 1.18;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const gl = renderer.getContext();
+
+// Feature-detect the HTML-in-Canvas API after creating the WebGL2 context
+// (per Modern Web Guidance: check `'content' in HTMLCanvasElement.prototype`
+// alongside WebGL `texElementSubImage2D` and `updateElementGeometry`).
+supportsNativeHIC =
+  'content' in HTMLCanvasElement.prototype &&
+  Boolean(gl) &&
+  typeof gl.texElementSubImage2D === 'function' &&
+  typeof canvas.updateElementGeometry === 'function' &&
+  (typeof canvas.captureElementImage === 'function' ||
+    typeof canvas.getElementImageDefaultSize === 'function');
+
+if (!supportsNativeHIC) {
+  // Fallback strategy for browsers without HTML-in-Canvas:
+  // Place DOM elements in a synchronized overlay above the canvas so pointer
+  // clicks, keyboard focus, form input, and text selection remain accessible
+  // while the 3D sculpted leaf renders its fallback canvas texture in WebGL.
+  const fallbackLayer = document.createElement('div');
+  fallbackLayer.id = 'hic-fallback-layer';
+  fallbackLayer.className = 'hic-fallback-layer';
+  stageViewport.insertBefore(fallbackLayer, canvas.nextSibling);
+  leafCards.forEach((card) => {
+    fallbackLayer.appendChild(card);
+  });
+  if (hicPipelineBadge) {
+    hicPipelineBadge.textContent = '3D Sculpted Leaf Model + Synchronized DOM Fallback Active';
+  }
+} else if (hicPipelineBadge) {
+  hicPipelineBadge.textContent =
+    'Native HTML-in-Canvas (texElementSubImage2D + updateElementGeometry) Active';
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020905);
@@ -2322,6 +2388,12 @@ STAGE_METADATA.forEach((meta, idx) => {
 
   const nativeGLTexture = gl.createTexture();
   const nativeThreeTexture = new THREE.Texture();
+  nativeThreeTexture.flipY = false;
+  nativeThreeTexture.generateMipmaps = false;
+  nativeThreeTexture.minFilter = THREE.LinearFilter;
+  nativeThreeTexture.magFilter = THREE.LinearFilter;
+  nativeThreeTexture.wrapS = THREE.ClampToEdgeWrapping;
+  nativeThreeTexture.wrapT = THREE.ClampToEdgeWrapping;
   nativeThreeTexture.colorSpace = THREE.SRGBColorSpace;
   const textureState = { width: 0, height: 0 };
 
@@ -2369,7 +2441,9 @@ STAGE_METADATA.forEach((meta, idx) => {
     nativeGLTexture,
     nativeThreeTexture,
     textureState,
-    hitRegions: []
+    hitRegions: [],
+    lastTransform: null,
+    isGeometryActive: false
   };
 
   renderLiveDOMToLeafCanvas(nodeObj, 0, null);
@@ -2556,11 +2630,18 @@ const resizeObserver = new ResizeObserver(([entry]) => {
   canvas.width = pixelW;
   canvas.height = pixelH;
 
-  if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
-    camera.aspect = entry.contentRect.width / entry.contentRect.height;
+  const cssW = canvas.clientWidth || entry.contentRect.width;
+  const cssH = canvas.clientHeight || entry.contentRect.height;
+  if (cssW > 0 && cssH > 0) {
+    camera.aspect = cssW / cssH;
     camera.updateProjectionMatrix();
     renderer.setSize(pixelW, pixelH, false);
   }
+
+  leafNodes.forEach((node) => {
+    node.lastTransform = null;
+  });
+  forceAllLeavesTextureUpload = true;
 
   if (typeof canvas.requestPaint === 'function') {
     canvas.requestPaint();
@@ -2867,8 +2948,10 @@ function updateNameInscriptionAnimation(nowMs) {
       item.grooveEl.setAttribute('stroke-dashoffset', '0');
       item.glowEl.setAttribute('stroke-dashoffset', '0');
       item.strokeEl.setAttribute('stroke-dashoffset', '0');
-      const shimmer = 0.24 + 0.14 * Math.sin(nowMs * 0.005 + idx * 0.8);
-      item.glowEl.setAttribute('opacity', shimmer.toFixed(2));
+      if (Math.round(smoothScrollStep) === 4) {
+        const shimmer = 0.24 + 0.14 * Math.sin(nowMs * 0.005 + idx * 0.8);
+        item.glowEl.setAttribute('opacity', shimmer.toFixed(2));
+      }
       item.fillEl.setAttribute('opacity', '1');
       item.guidePathEl.setAttribute('opacity', '0');
     }
@@ -2978,6 +3061,9 @@ newsletterForm?.addEventListener('submit', (e) => {
 });
 
 let forceActiveLeafTextureUpload = false;
+let forceAllLeavesTextureUpload = false;
+let lastCharredElapsedSec = -1;
+let lastPrimaryStepIndex = -1;
 
 function requestActiveLeafRepaint() {
   forceActiveLeafTextureUpload = true;
@@ -3050,6 +3136,10 @@ function bloomMoreCanopyOrchids(kind, message) {
   document.querySelectorAll('.btn-pledge-action').forEach((btn) => {
     if (pledgedSet.has(btn.dataset.pledge)) {
       btn.classList.add('is-pledged');
+      const span = btn.querySelector('span');
+      if (span && !span.textContent.startsWith('✅')) {
+        span.textContent = '✅ Pledged!';
+      }
     }
   });
   triggerSporeBurst();
@@ -3142,14 +3232,20 @@ function executeLeafAction(hitRegion) {
       leaf6BurnState = 'burning';
       leaf6BurnStartTime = performance.now();
       leaf6BurnProgress = 0.02;
+      lastCharredElapsedSec = -1;
       const pill = document.getElementById('burn-status-pill');
       if (pill) pill.textContent = '🔥 ENGULFED IN FLAMES';
+      const label = document.getElementById('btn-ignite-label');
+      if (label) label.textContent = 'Consuming Leaf...';
     }
   } else if (id === 'btn-fastforward-regrowth') {
     leaf6BurnState = 'intact';
     leaf6BurnProgress = 0.0;
+    lastCharredElapsedSec = -1;
     const pill = document.getElementById('burn-status-pill');
     if (pill) pill.textContent = 'LIVING CANOPY';
+    const label = document.getElementById('btn-ignite-label');
+    if (label) label.textContent = 'Ignite This Leaf';
     document.getElementById('burn-state-intact')?.classList.remove('is-hidden');
     document.getElementById('burn-state-remains')?.classList.add('is-hidden');
     triggerSporeBurst();
@@ -3251,6 +3347,8 @@ document.getElementById('btn-open-arch-modal')?.addEventListener('click', () => 
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(0, 0);
 const pointerNorm = new THREE.Vector2(0.5, 0.5);
+const smoothPointerNorm = new THREE.Vector2(0.5, 0.5);
+let isPointerPressed = false;
 
 function findLeafHitRegionAtPointer(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
@@ -3287,8 +3385,12 @@ function findLeafHitRegionAtPointer(clientX, clientY) {
 }
 
 window.addEventListener('pointermove', (e) => {
-  pointerNorm.x = e.clientX / Math.max(1, window.innerWidth);
-  pointerNorm.y = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+  // Freeze parallax target while pressing/dragging so clicks and text selection
+  // stay locked under the user's cursor instead of sliding the leaf away.
+  if (!isPointerPressed && e.buttons === 0) {
+    pointerNorm.x = e.clientX / Math.max(1, window.innerWidth);
+    pointerNorm.y = 1.0 - e.clientY / Math.max(1, window.innerHeight);
+  }
 
   if (!supportsNativeHIC) {
     const hit = findLeafHitRegionAtPointer(e.clientX, e.clientY);
@@ -3305,12 +3407,18 @@ window.addEventListener('pointermove', (e) => {
 });
 
 window.addEventListener('pointerup', () => {
+  isPointerPressed = false;
   if (supportsNativeHIC) {
     requestActiveLeafRepaint();
   }
 });
 
+window.addEventListener('pointercancel', () => {
+  isPointerPressed = false;
+});
+
 window.addEventListener('pointerdown', (e) => {
+  isPointerPressed = true;
   // Ignore clicks inside the top HUD or modal dialog
   if (e.target.closest?.('.canopy-hud') || e.target.closest?.('.arch-dialog')) return;
   if (!supportsNativeHIC) {
@@ -3383,7 +3491,7 @@ function applyOrigamiPetalHingeJS(
  * This allows `syncInvisibleDOMHitLayer` to update `canvasTransform` dynamically at every
  * intermediate unfolding and refolding step so text on the leaf is always selectable!
  */
-function evaluateLeafPoint3D(u, vNorm, unfold, foldDir, side, timeSec, outVec) {
+function evaluateLeafPoint3D(u, vNorm, unfold, foldDir, side, timeSec, burnProgress, outVec) {
   const v = (vNorm - 0.5) * 2.0;
   const absV = Math.abs(v);
   const sideSign = v >= 0.0 ? 1.0 : -1.0;
@@ -3543,21 +3651,31 @@ function evaluateLeafPoint3D(u, vNorm, unfold, foldDir, side, timeSec, outVec) {
   // Wind sway
   outVec.z += Math.sin(timeSec * 1.85 + u * 3.4 + v * 1.6) * (0.03 + u * 0.065) * unfold;
   outVec.y += Math.cos(timeSec * 1.4 + u * 2.5) * 0.025 * u * unfold;
+
+  // Heat curl & shriveling when burning / charred (matches leafVertexShader)
+  if (burnProgress > 0.001) {
+    const shrink = 1.0 - burnProgress * 0.14 * (0.3 + 0.7 * absV);
+    outVec.x *= shrink;
+    outVec.y *= shrink;
+    outVec.z += Math.pow(absV, 1.6) * 0.55 * burnProgress;
+    outVec.z += Math.sin(u * 18.0 + timeSec * 9.0) * 0.06 * Math.sin(burnProgress * Math.PI);
+  }
   return outVec;
 }
 
-function evaluateDomQuadPoint3D(qx, qy, unfold, foldDir, side, timeSec, outVec) {
+function evaluateDomQuadPoint3D(qx, qy, unfold, foldDir, side, timeSec, burnProgress, outVec) {
   const domStartU = side > 0.1 ? 0.24 : 0.14;
   const domU = domStartU + (qx + 0.5) * 0.62;
   const u = side > 0.1 ? 1.0 - domU : domU;
   const vNorm = 0.50 + qy * 0.68;
-  return evaluateLeafPoint3D(u, vNorm, unfold, foldDir, side, timeSec, outVec);
+  return evaluateLeafPoint3D(u, vNorm, unfold, foldDir, side, timeSec, burnProgress, outVec);
 }
 
 function bindNativeHICTextureToThree(node) {
   const texProps = renderer.properties.get(node.nativeThreeTexture);
   texProps.__webglTexture = node.nativeGLTexture;
   texProps.__webglInit = true;
+  node.nativeThreeTexture.needsUpdate = false;
   node.leafShaderMat.uniforms.uHtmlTexture.value = node.nativeThreeTexture;
   node.leafShaderMat.uniforms.uFlipY.value = 1.0;
 }
@@ -3570,99 +3688,183 @@ function projectWorldPointToCanvasCSS(worldVec, cw, ch) {
   };
 }
 
-function syncInvisibleDOMHitLayer(node, unfoldProgress, foldDir = -1.0, timeSec = 0.0) {
+function syncInvisibleDOMHitLayer(
+  node,
+  unfoldProgress,
+  foldDir = -1.0,
+  timeSec = 0.0,
+  burnProgress = 0.0,
+  isPrimary = false,
+  forceHitOrderUpdate = false
+) {
   const element = node.domCard;
   if (!element) return;
 
   if (unfoldProgress < 0.02) {
-    if (supportsNativeHIC && typeof canvas.clearElementGeometry === 'function') {
-      try {
-        canvas.clearElementGeometry(element);
-      } catch (_err) {
-        // Ignore if not registered
+    if (supportsNativeHIC) {
+      if (node.isGeometryActive && typeof canvas.clearElementGeometry === 'function') {
+        try {
+          canvas.clearElementGeometry(element);
+        } catch (_err) {
+          // Ignore if not registered
+        }
+        node.isGeometryActive = false;
       }
+      if (element.style.transform) {
+        element.style.transform = '';
+      }
+    } else if (element.style.transform !== 'translate3d(-9999px, -9999px, 0)') {
+      element.style.transform = 'translate3d(-9999px, -9999px, 0)';
     }
-    element.style.transform = 'translate3d(-9999px, -9999px, 0)';
-    element.style.pointerEvents = 'none';
-    element.setAttribute('inert', '');
+
+    if (element.style.pointerEvents !== 'none') {
+      element.style.pointerEvents = 'none';
+    }
+    if (!element.hasAttribute('inert')) {
+      element.setAttribute('inert', '');
+    }
+    node.lastTransform = null;
     return;
   }
 
-  element.removeAttribute('inert');
-  element.style.pointerEvents = 'auto';
+  if (element.hasAttribute('inert')) {
+    element.removeAttribute('inert');
+  }
+  if (element.style.pointerEvents !== 'auto') {
+    element.style.pointerEvents = 'auto';
+  }
 
   // Ensure parent `leavesGroup` and `node.nodeGroup` world matrices are updated before
-  // transforming leaf vertices to world space (since `syncInvisibleDOMHitLayer` runs
-  // before `renderer.render(scene, camera)` and `nodeGroup` may have just become visible).
+  // transforming leaf vertices to world space.
   node.leafMesh.updateWorldMatrix(true, false);
 
   const cw = Math.max(1, canvas.clientWidth || window.innerWidth);
   const ch = Math.max(1, canvas.clientHeight || window.innerHeight);
 
-  // Sample the 3D unfolding leaf surface across the DOM region and project to canvas CSS pixels
-  // so `canvasTransform` is a well-conditioned 2D affine DOMMatrix (`m44 = 1, m33 = 1`)
-  // that accurately tracks position, scale, and tilt at every step of the animation.
-  const span = 0.36;
-  const invSpan = 0.5 / span;
+  // Use exact DOM quad corners when unfolded, and smoothly blend toward an inner
+  // tangent sample while heavily folded so intermediate origami hit-testing stays stable.
+  let fullTL;
+  let fullTR;
+  let fullBR;
+  let fullBL;
 
-  evaluateDomQuadPoint3D(-span, span, unfoldProgress, foldDir, node.side, timeSec, _pTL);
-  evaluateDomQuadPoint3D(span, span, unfoldProgress, foldDir, node.side, timeSec, _pTR);
-  evaluateDomQuadPoint3D(-span, -span, unfoldProgress, foldDir, node.side, timeSec, _pBL);
-  evaluateDomQuadPoint3D(span, -span, unfoldProgress, foldDir, node.side, timeSec, _pBR);
+  if (unfoldProgress >= 0.96) {
+    evaluateDomQuadPoint3D(-0.5, 0.5, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pTL);
+    evaluateDomQuadPoint3D(0.5, 0.5, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pTR);
+    evaluateDomQuadPoint3D(-0.5, -0.5, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pBL);
+    evaluateDomQuadPoint3D(0.5, -0.5, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pBR);
 
-  _pTL.applyMatrix4(node.leafMesh.matrixWorld);
-  _pTR.applyMatrix4(node.leafMesh.matrixWorld);
-  _pBL.applyMatrix4(node.leafMesh.matrixWorld);
-  _pBR.applyMatrix4(node.leafMesh.matrixWorld);
+    _pTL.applyMatrix4(node.leafMesh.matrixWorld);
+    _pTR.applyMatrix4(node.leafMesh.matrixWorld);
+    _pBL.applyMatrix4(node.leafMesh.matrixWorld);
+    _pBR.applyMatrix4(node.leafMesh.matrixWorld);
 
-  const sTL = projectWorldPointToCanvasCSS(_pTL, cw, ch);
-  const sTR = projectWorldPointToCanvasCSS(_pTR, cw, ch);
-  const sBL = projectWorldPointToCanvasCSS(_pBL, cw, ch);
-  const sBR = projectWorldPointToCanvasCSS(_pBR, cw, ch);
+    fullTL = projectWorldPointToCanvasCSS(_pTL, cw, ch);
+    fullTR = projectWorldPointToCanvasCSS(_pTR, cw, ch);
+    fullBL = projectWorldPointToCanvasCSS(_pBL, cw, ch);
+    fullBR = projectWorldPointToCanvasCSS(_pBR, cw, ch);
+  } else {
+    const span = 0.36;
+    const invSpan = 0.5 / span;
 
-  const centerX = 0.25 * (sTL.x + sTR.x + sBL.x + sBR.x);
-  const centerY = 0.25 * (sTL.y + sTR.y + sBL.y + sBR.y);
+    evaluateDomQuadPoint3D(-span, span, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pTL);
+    evaluateDomQuadPoint3D(span, span, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pTR);
+    evaluateDomQuadPoint3D(-span, -span, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pBL);
+    evaluateDomQuadPoint3D(span, -span, unfoldProgress, foldDir, node.side, timeSec, burnProgress, _pBR);
 
-  const axisXx = 0.5 * (sTR.x - sTL.x + (sBR.x - sBL.x)) * invSpan;
-  const axisXy = 0.5 * (sTR.y - sTL.y + (sBR.y - sBL.y)) * invSpan;
-  const axisYx = 0.5 * (sBL.x - sTL.x + (sBR.x - sTR.x)) * invSpan;
-  const axisYy = 0.5 * (sBL.y - sTL.y + (sBR.y - sTR.y)) * invSpan;
+    _pTL.applyMatrix4(node.leafMesh.matrixWorld);
+    _pTR.applyMatrix4(node.leafMesh.matrixWorld);
+    _pBL.applyMatrix4(node.leafMesh.matrixWorld);
+    _pBR.applyMatrix4(node.leafMesh.matrixWorld);
 
-  const fullTL = {
-    x: centerX - 0.5 * axisXx - 0.5 * axisYx,
-    y: centerY - 0.5 * axisXy - 0.5 * axisYy
-  };
-  const fullTR = {
-    x: fullTL.x + axisXx,
-    y: fullTL.y + axisXy
-  };
-  const fullBL = {
-    x: fullTL.x + axisYx,
-    y: fullTL.y + axisYy
-  };
+    const sTL = projectWorldPointToCanvasCSS(_pTL, cw, ch);
+    const sTR = projectWorldPointToCanvasCSS(_pTR, cw, ch);
+    const sBL = projectWorldPointToCanvasCSS(_pBL, cw, ch);
+    const sBR = projectWorldPointToCanvasCSS(_pBR, cw, ch);
 
-  const canvasTransform = computeCanvasTransform(element, fullTL, fullTR, fullBL);
+    const centerX = 0.25 * (sTL.x + sTR.x + sBL.x + sBR.x);
+    const centerY = 0.25 * (sTL.y + sTR.y + sBL.y + sBR.y);
 
-  if (supportsNativeHIC && typeof canvas.updateElementGeometry === 'function') {
-    try {
-      canvas.updateElementGeometry(element, {
-        canvasTransform
-      });
-    } catch (_err) {
-      // Ignore if unsupported
+    const axisXx = 0.5 * (sTR.x - sTL.x + (sBR.x - sBL.x)) * invSpan;
+    const axisXy = 0.5 * (sTR.y - sTL.y + (sBR.y - sBL.y)) * invSpan;
+    const axisYx = 0.5 * (sBL.x - sTL.x + (sBR.x - sTR.x)) * invSpan;
+    const axisYy = 0.5 * (sBL.y - sTL.y + (sBR.y - sTR.y)) * invSpan;
+
+    fullTL = {
+      x: centerX - 0.5 * axisXx - 0.5 * axisYx,
+      y: centerY - 0.5 * axisXy - 0.5 * axisYy
+    };
+    fullTR = { x: fullTL.x + axisXx, y: fullTL.y + axisXy };
+    fullBL = { x: fullTL.x + axisYx, y: fullTL.y + axisYy };
+    fullBR = { x: fullTR.x + axisYx, y: fullTR.y + axisYy };
+  }
+
+  const canvasTransform = computeCanvasTransform(element, fullTL, fullTR, fullBR, fullBL);
+
+  const curArr = [
+    canvasTransform.m11,
+    canvasTransform.m12,
+    canvasTransform.m14,
+    canvasTransform.m21,
+    canvasTransform.m22,
+    canvasTransform.m24,
+    canvasTransform.m41,
+    canvasTransform.m42
+  ];
+  const prevArr = node.lastTransform;
+  let transformChanged = !prevArr || !node.isGeometryActive || forceHitOrderUpdate;
+  if (!transformChanged) {
+    for (let i = 0; i < curArr.length; i++) {
+      const eps = i >= 6 ? 0.08 : 2e-5;
+      if (Math.abs(curArr[i] - prevArr[i]) > eps) {
+        transformChanged = true;
+        break;
+      }
     }
   }
-  element.style.transform = canvasTransform.toString();
+
+  if (!transformChanged) return;
+  node.lastTransform = curArr;
+
+  if (supportsNativeHIC) {
+    // Per Modern Web Guidance (`interactive-content-in-3d-scenes` & `apply-webgl-shaders`):
+    // Sync geometry exclusively via `canvas.updateElementGeometry()` — never combine with
+    // `element.style.transform`, which would double-transform the hit-test box.
+    if (element.style.transform) {
+      element.style.transform = '';
+    }
+    try {
+      canvas.updateElementGeometry(
+        element,
+        isPrimary
+          ? { canvasTransform }
+          : { canvasTransform, preserveHitTestOrder: true }
+      );
+      node.isGeometryActive = true;
+    } catch (_err) {
+      // Retry on next paint event
+    }
+  } else {
+    element.style.transform = canvasTransform.toString();
+  }
 }
+
+let lastFrameTimeMs = 0;
 
 function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   const timeSec = nowMs * 0.001;
+  const dt =
+    lastFrameTimeMs > 0
+      ? Math.min(0.1, Math.max(0.001, (nowMs - lastFrameTimeMs) * 0.001))
+      : 1 / 60;
+  lastFrameTimeMs = nowMs;
 
   // Update stroke-for-stroke light inscription animation on Leaf #4
   updateNameInscriptionAnimation(nowMs);
 
-  // 1. Smoothly interpolate scroll step (0..7)
-  smoothScrollStep += (targetScrollStep - smoothScrollStep) * 0.14;
+  // 1. Smoothly interpolate scroll step (0..7), frame-rate independent (0.14 per frame @ 60fps)
+  const scrollLerp = 1.0 - Math.pow(0.86, dt * 60.0);
+  smoothScrollStep += (targetScrollStep - smoothScrollStep) * scrollLerp;
   if (Math.abs(smoothScrollStep - targetScrollStep) < 0.0015) {
     smoothScrollStep = targetScrollStep;
   }
@@ -3692,12 +3894,19 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   });
 
   // 2. Move Camera & Lighting Rig down the Gnarled DNA Liana Vines
+  // Smoothly damp parallax and pivot camera lookAt on the active leaf plane (z = 1.45)
+  // so the vines and canopy background keep rich 3D parallax depth while interactive leaf
+  // buttons and text remain rock-solid under the pointer.
+  const ptrLerp = isPointerPressed ? 0.0 : 1.0 - Math.pow(0.88, dt * 60.0);
+  smoothPointerNorm.x += (pointerNorm.x - smoothPointerNorm.x) * ptrLerp;
+  smoothPointerNorm.y += (pointerNorm.y - smoothPointerNorm.y) * ptrLerp;
+
   const camY = -smoothScrollStep * STEP_SPACING_Y;
   const finaleApproach = THREE.MathUtils.smoothstep(smoothScrollStep, 6.0, 7.0);
-  camera.position.x = (pointerNorm.x - 0.5) * 0.52;
-  camera.position.y = camY + (pointerNorm.y - 0.5) * 0.32;
+  camera.position.x = (smoothPointerNorm.x - 0.5) * 0.42;
+  camera.position.y = camY + (smoothPointerNorm.y - 0.5) * 0.24;
   camera.position.z = THREE.MathUtils.lerp(10.6, 11.4, finaleApproach);
-  camera.lookAt(0, camY + finaleApproach * 0.4, 0);
+  camera.lookAt(0, camY + finaleApproach * 0.4, 1.45);
   camera.updateMatrixWorld();
 
   cameraLightRig.position.set(0, camY, 0);
@@ -3728,6 +3937,17 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   } else if (leaf6BurnState === 'burned') {
     firePointLight.intensity = 1.8 + Math.sin(timeSec * 8.0) * 0.6;
     fireParticleMat.uniforms.uIntensity.value = 0.28;
+    const elapsedBurnSec = Math.max(0, Math.floor((nowMs - leaf6BurnCompletedTime) * 0.001));
+    if (elapsedBurnSec !== lastCharredElapsedSec) {
+      lastCharredElapsedSec = elapsedBurnSec;
+      const elapsedEl = document.getElementById('charred-elapsed-text');
+      if (elapsedEl) {
+        elapsedEl.textContent = `Elapsed since burn: ${elapsedBurnSec}s`;
+      }
+      if (activeStepIndex === 6) {
+        forceActiveLeafTextureUpload = true;
+      }
+    }
   } else {
     firePointLight.intensity = 0.0;
     fireParticleMat.uniforms.uIntensity.value = 0.0;
@@ -3736,6 +3956,8 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
 
   // 4. Update all 8 Sculpted 3D Leaves & Unfurl/Refold their Piecewise Origami Geometry + HTML-in-Canvas Texture
   let primaryNodeRecord = null;
+  const primaryChanged = activeStepIndex !== lastPrimaryStepIndex;
+  lastPrimaryStepIndex = activeStepIndex;
 
   leafNodes.forEach((node, idx) => {
     const relOffset = idx - smoothScrollStep;
@@ -3747,6 +3969,7 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
         : 1.0 - THREE.MathUtils.smoothstep(absDist, 0.06, 0.56);
 
     node.nodeGroup.visible = unfold > 0.008;
+    const burnProg = idx === 6 ? leaf6BurnProgress : 0.0;
 
     if (unfold > 0.008) {
       const curl = 1.0 - unfold;
@@ -3767,8 +3990,8 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
       }
 
       node.leafMesh.rotation.order = 'YXZ';
-      node.leafMesh.rotation.y = -side * curl * 0.36 + (pointerNorm.x - 0.5) * 0.1 * unfold;
-      node.leafMesh.rotation.x = relOffset * 0.28 * curl + (pointerNorm.y - 0.5) * 0.08 * unfold;
+      node.leafMesh.rotation.y = -side * curl * 0.36 + (smoothPointerNorm.x - 0.5) * 0.03 * unfold;
+      node.leafMesh.rotation.x = relOffset * 0.28 * curl + (smoothPointerNorm.y - 0.5) * 0.025 * unfold;
       node.leafMesh.rotation.z = -side * curl * 0.18;
 
       const sFactor = THREE.MathUtils.lerp(0.76, idx === 7 ? 0.92 : 1.0, unfold);
@@ -3778,27 +4001,29 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
       node.leafShaderMat.uniforms.uUnfold.value = unfold;
       node.leafShaderMat.uniforms.uFoldDir.value = foldDir;
       node.leafShaderMat.uniforms.uOpacity.value = THREE.MathUtils.smoothstep(unfold, 0.01, 0.12);
-      node.leafShaderMat.uniforms.uBurnProgress.value = idx === 6 ? leaf6BurnProgress : 0.0;
-      node.leafShaderMat.uniforms.uPointer.value.copy(pointerNorm);
+      node.leafShaderMat.uniforms.uBurnProgress.value = burnProg;
+      node.leafShaderMat.uniforms.uPointer.value.copy(smoothPointerNorm);
 
-      // Update the live DOM-to-3D-Leaf Texture & UV hit-regions for the active leaf
+      // Update the live DOM-to-3D-Leaf Texture & UV hit-regions for the active leaf (fallback mode)
       if (!supportsNativeHIC && absDist < 0.62) {
         renderLiveDOMToLeafCanvas(node, nowMs, idx === activeStepIndex ? hoveredHitId : null);
       }
 
       if (idx === activeStepIndex) {
-        primaryNodeRecord = { node, unfold, foldDir };
+        primaryNodeRecord = { node, unfold, foldDir, burnProg };
       } else {
-        syncInvisibleDOMHitLayer(node, unfold, foldDir, timeSec);
+        syncInvisibleDOMHitLayer(node, unfold, foldDir, timeSec, burnProg, false, false);
       }
 
       if (supportsNativeHIC && unfold >= 0.02) {
-        if (
-          !changedElementsSet ||
+        const needsUpload =
+          changedElementsSet === null ||
           changedElementsSet.has(node.domCard) ||
           node.textureState.width === 0 ||
-          (idx === activeStepIndex && forceActiveLeafTextureUpload)
-        ) {
+          forceAllLeavesTextureUpload ||
+          (idx === activeStepIndex && forceActiveLeafTextureUpload);
+
+        if (needsUpload) {
           try {
             if (
               uploadElementWebGL(
@@ -3812,13 +4037,13 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
               bindNativeHICTextureToThree(node);
             }
             renderer.state.bindTexture(gl.TEXTURE_2D, null);
-          } catch (_err) {
-            // Retry on next paint event
+          } catch (err) {
+            console.error('texElementSubImage2D copy failed:', err);
           }
         }
       }
     } else {
-      syncInvisibleDOMHitLayer(node, unfold, -1.0, timeSec);
+      syncInvisibleDOMHitLayer(node, unfold, -1.0, timeSec, burnProg, false, false);
     }
   });
 
@@ -3828,13 +4053,17 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
       primaryNodeRecord.node,
       primaryNodeRecord.unfold,
       primaryNodeRecord.foldDir,
-      timeSec
+      timeSec,
+      primaryNodeRecord.burnProg,
+      true,
+      primaryChanged
     );
   }
   forceActiveLeafTextureUpload = false;
+  forceAllLeavesTextureUpload = false;
 
   // 5. Animate Finale 3D Living Vine Text & Bioluminescent Orchid Blossoms
-  finaleVineTextGroup.rotation.y = Math.sin(timeSec * 0.65) * 0.06 + (pointerNorm.x - 0.5) * 0.12;
+  finaleVineTextGroup.rotation.y = Math.sin(timeSec * 0.65) * 0.06 + (smoothPointerNorm.x - 0.5) * 0.12;
   finaleOrchidBlooms.forEach((b) => {
     b.baseScale += (b.targetScale - b.baseScale) * 0.08;
     const pulse = 1.0 + Math.sin(timeSec * 2.8 + b.phase) * 0.12;
@@ -3851,24 +4080,22 @@ function updateSceneAndSyncDOM(nowMs, changedElementsSet = null) {
   renderer.render(scene, camera);
 }
 
-let paintedThisFrame = false;
+if (supportsNativeHIC) {
+  canvas.onpaint = (event) => {
+    const changedSet =
+      event && Array.isArray(event.changedElements) ? new Set(event.changedElements) : null;
+    updateSceneAndSyncDOM(performance.now(), changedSet);
+  };
 
-canvas.onpaint = (event) => {
-  paintedThisFrame = true;
-  const changedSet =
-    event && Array.isArray(event.changedElements) ? new Set(event.changedElements) : null;
-  updateSceneAndSyncDOM(performance.now(), changedSet);
-};
-
-function animationLoop(nowMs) {
-  paintedThisFrame = false;
-  if (typeof canvas.requestPaint === 'function') {
+  function render() {
     canvas.requestPaint();
+    requestAnimationFrame(render);
   }
-  if (!paintedThisFrame) {
+  requestAnimationFrame(render);
+} else {
+  function renderFallback(nowMs) {
     updateSceneAndSyncDOM(nowMs, null);
+    requestAnimationFrame(renderFallback);
   }
-  requestAnimationFrame(animationLoop);
+  requestAnimationFrame(renderFallback);
 }
-
-requestAnimationFrame(animationLoop);
