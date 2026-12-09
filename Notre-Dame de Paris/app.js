@@ -1754,7 +1754,12 @@ if (kineticModeBtn) {
   kineticModeBtn.addEventListener('click', () => {
     fullKineticPanels = !fullKineticPanels;
     kineticModeBtn.setAttribute('aria-pressed', String(fullKineticPanels));
-    kineticModeBtn.textContent = fullKineticPanels ? '✦ Full Kinetic' : '✦ Reading Calm';
+    const txt = kineticModeBtn.querySelector('.dock-btn-text');
+    if (txt) {
+      txt.textContent = fullKineticPanels ? ' Kinetic' : ' Calm';
+    } else {
+      kineticModeBtn.textContent = fullKineticPanels ? '✦ Kinetic' : '✦ Calm';
+    }
   });
 }
 

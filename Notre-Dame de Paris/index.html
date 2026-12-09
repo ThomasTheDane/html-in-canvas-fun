@@ -550,34 +550,40 @@
   </div>
 
   <!-- ====================================================================== -->
-  <!-- FLOATING SECTION RAIL, GLASS EFFECTS CONTROLS, BACK-TO-TOP & CONCIERGE -->
+  <!-- COMPACT SINGLE-ROW BOTTOM DOCK + ASK CONCIERGE                         -->
   <!-- ====================================================================== -->
-  <aside class="glass-dock" aria-label="Stained glass effects and section progress">
-    <div class="dock-left">
-      <span id="hic-mode-pill" class="hic-pill">HTML-in-Canvas Ready</span>
-      <button type="button" id="kinetic-mode-btn" class="dock-btn" aria-pressed="false" title="Toggle gentle Reading Calm vs Full Kinetic glass tilt">✦ Reading Calm</button>
-      <button type="button" id="seams-toggle-btn" class="dock-btn" aria-pressed="false" title="Highlight extracted lead-came SVG seams">◈ Lead Seams</button>
-      <a id="svg-inspect-link" class="dock-link" href="./assets/facade-shards.svg" target="_blank" rel="noopener noreferrer">SVG (510) ↗</a>
-    </div>
+  <div class="bottom-bar-wrap">
+    <aside class="glass-dock" aria-label="Stained glass effects and section progress">
+      <div class="dock-left">
+        <span id="hic-mode-pill" class="hic-pill">HTML-in-Canvas Ready</span>
+        <button type="button" id="kinetic-mode-btn" class="dock-btn" aria-pressed="false" title="Toggle gentle Reading Calm vs Full Kinetic glass tilt">
+          <span aria-hidden="true">✦</span><span class="dock-btn-text"> Calm</span>
+        </button>
+        <button type="button" id="seams-toggle-btn" class="dock-btn" aria-pressed="false" title="Highlight extracted lead-came SVG seams">
+          <span aria-hidden="true">◈</span><span class="dock-btn-text"> Seams</span>
+        </button>
+        <a id="svg-inspect-link" class="dock-link" href="./assets/facade-shards.svg" target="_blank" rel="noopener noreferrer">SVG (510) ↗</a>
+      </div>
 
-    <nav class="dock-steps" aria-label="Homepage sections">
-      <button type="button" class="step-pill is-active" data-jump-band="0" aria-current="step">1. Welcome</button>
-      <button type="button" class="step-pill" data-jump-band="1">2. Visit</button>
-      <button type="button" class="step-pill" data-jump-band="2">3. Schedule</button>
-      <button type="button" class="step-pill" data-jump-band="3">4. Shop &amp; News</button>
-    </nav>
+      <nav class="dock-steps" aria-label="Homepage sections">
+        <button type="button" class="step-pill is-active" data-jump-band="0" aria-current="step" title="1. Welcome">1<span class="step-name">. Welcome</span></button>
+        <button type="button" class="step-pill" data-jump-band="1" title="2. Visit">2<span class="step-name">. Visit</span></button>
+        <button type="button" class="step-pill" data-jump-band="2" title="3. Schedule">3<span class="step-name">. Schedule</span></button>
+        <button type="button" class="step-pill" data-jump-band="3" title="4. Shop &amp; News">4<span class="step-name">. Shop &amp; News</span></button>
+      </nav>
 
-    <div class="dock-right">
-      <span id="footer-shard-readout" class="shard-readout">Assembled • 510 Shards</span>
-      <button type="button" id="back-to-top-btn" class="to-top-btn" data-jump-band="0" title="Return to the top of the page">↑ Back to top</button>
-    </div>
-  </aside>
+      <div class="dock-right">
+        <span id="footer-shard-readout" class="shard-readout">Assembled • 510 Shards</span>
+        <button type="button" id="back-to-top-btn" class="to-top-btn" data-jump-band="0" title="Return to the top of the page" aria-label="Back to top">↑<span class="top-label"> Top</span></button>
+      </div>
+    </aside>
 
-  <!-- Official-style Bottom-Right Cathedral Q&A Assistant FAB (mirroring cmwc webchat) -->
-  <button type="button" id="chat-fab" class="chat-fab" aria-expanded="false" aria-controls="cathedral-chat-drawer" title="Notre-Dame de Paris — Ask me a question">
-    <span class="chat-fab-icon" aria-hidden="true">💬</span>
-    <span class="chat-fab-label">Ask Notre-Dame</span>
-  </button>
+    <!-- Official-style Bottom-Right Cathedral Q&A Assistant FAB (mirroring cmwc webchat) -->
+    <button type="button" id="chat-fab" class="chat-fab" aria-expanded="false" aria-controls="cathedral-chat-drawer" title="Notre-Dame de Paris — Ask me a question">
+      <span class="chat-fab-icon" aria-hidden="true">💬</span>
+      <span class="chat-fab-label">Ask<span class="chat-long"> Notre-Dame</span></span>
+    </button>
+  </div>
 
   <aside id="cathedral-chat-drawer" class="chat-drawer" hidden aria-label="Notre-Dame de Paris Assistant">
     <div class="chat-header">
