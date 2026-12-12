@@ -1,0 +1,1785 @@
+/* ============================================================================
+ * LEGO® Shop DE — 1×1 Brick Mode (HTML-in-Canvas)
+ * Authentic LEGO.com DE palette & design tokens:
+ *   - LEGO Bright Yellow:  #ffd502 / #ffd400
+ *   - LEGO Bright Orange:  #f47d20
+ *   - LEGO Bright Red:     #d01012
+ *   - LEGO Bright Blue:    #006db7
+ *   - LEGO Earth Green:    #004a2d
+ *   - LEGO Baseplate:      #00852b
+ *   - LEGO Charcoal:       #242424
+ *   - LEGO Footer Navy:    #201d48
+ * ============================================================================ */
+
+:root {
+  --lego-yellow: #ffd502;
+  --lego-yellow-bright: #ffd400;
+  --lego-orange: #f47d20;
+  --lego-orange-hover: #dc6a0f;
+  --lego-red: #d01012;
+  --lego-blue: #006db7;
+  --lego-blue-hover: #005896;
+  --lego-earth-green: #004a2d;
+  --lego-baseplate: #00852b;
+  --lego-charcoal: #242424;
+  --lego-navy: #201d48;
+  --lego-ink: #141414;
+  --lego-ink-muted: #525252;
+  --lego-surface: #ffffff;
+  --lego-surface-soft: #f5f5f5;
+  --lego-border: #e0e0e0;
+  --lego-font: 'Cera Pro', 'Nunito Sans', 'Avenir Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --gap-px: 36px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--lego-baseplate);
+  color: var(--lego-ink);
+  font-family: var(--lego-font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--lego-baseplate);
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* ============================================================================
+ * FULL-VIEWPORT 3D LEGO BASEPLATE + HTML-IN-CANVAS STAGE
+ * ============================================================================ */
+
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: var(--lego-baseplate);
+}
+
+#lego-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+.hic-fallback-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.hic-fallback-layer .lego-band {
+  opacity: 0.001;
+  transform-origin: 0 0;
+}
+
+/* Stacked full-width drawable webpage bands rendered onto 1x1 LEGO bricks */
+.lego-band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--lego-surface);
+  color: var(--lego-ink);
+  font-family: var(--lego-font);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lego-container {
+  max-width: 1248px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.band-pad {
+  padding-top: 38px;
+  padding-bottom: 42px;
+}
+
+.scroll-spacer {
+  position: relative;
+  width: 1px;
+  height: 5400px;
+  pointer-events: none;
+}
+
+/* ============================================================================
+ * SHARED LEGO BUTTONS & SECTION HEADINGS
+ * ============================================================================ */
+
+.lego-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.lego-btn:active {
+  transform: translateY(1px);
+}
+
+.lego-btn-dark {
+  background: #141414;
+  color: #ffffff;
+  border-color: #141414;
+}
+
+.lego-btn-dark:hover {
+  background: #2f2f2f;
+}
+
+.lego-btn-white {
+  background: #ffffff;
+  color: #141414;
+  border-color: #ffffff;
+}
+
+.lego-btn-white:hover {
+  background: #f0f0f0;
+}
+
+.lego-btn-outline-white {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.lego-btn-outline-white:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.lego-btn-secondary {
+  background: #f2f2f2;
+  color: #141414;
+  border-color: #d9d9d9;
+  padding: 9px 18px;
+  font-size: 0.86rem;
+}
+
+.lego-btn-secondary:hover {
+  background: #e5e5e5;
+  border-color: #bdbdbd;
+}
+
+.lego-btn-orange {
+  background: var(--lego-orange);
+  color: #141414;
+  border-color: var(--lego-orange);
+}
+
+.lego-btn-orange:hover {
+  background: var(--lego-orange-hover);
+  border-color: var(--lego-orange-hover);
+}
+
+.section-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.section-title-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.section-heading {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--lego-ink);
+  line-height: 1.2;
+}
+
+.section-heading-inverse {
+  color: #ffffff;
+}
+
+.section-meta-tag {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--lego-ink-muted);
+  background: #f2f2f2;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.section-meta-tag-inverse {
+  color: #f5f5f5;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ============================================================================
+ * BAND 0: PROMO BAR + OFFICIAL LEGO YELLOW HEADER + HERO
+ * ============================================================================ */
+
+.lego-band-hero {
+  background: var(--lego-yellow);
+}
+
+.promo-utility-bar {
+  background: #f8f8f8;
+  border-bottom: 1px solid #e4e4e4;
+  color: var(--lego-ink);
+}
+
+.promo-utility-bar[hidden] {
+  display: none;
+}
+
+.promo-utility-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40px;
+  position: relative;
+  font-size: 0.86rem;
+}
+
+.promo-utility-badge {
+  background: var(--lego-red);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.promo-utility-text strong {
+  font-weight: 800;
+}
+
+.promo-utility-link {
+  border: none;
+  background: transparent;
+  color: var(--lego-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.promo-dismiss-btn {
+  position: absolute;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #2c2c2c;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lego-site-header {
+  background: var(--lego-yellow);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.lego-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  height: 76px;
+}
+
+.lego-header-left {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.lego-brand-link {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.lego-logo-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.lego-main-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lego-nav-btn {
+  border: none;
+  background: transparent;
+  color: #141414;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lego-nav-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.lego-nav-christmas {
+  background: #ffffff;
+  color: var(--lego-red);
+  border-radius: 999px;
+  padding: 8px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.lego-nav-christmas:hover {
+  background: #fff3f3;
+}
+
+.lego-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lego-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 2px solid rgba(0, 0, 0, 0.14);
+  border-radius: 999px;
+  padding: 6px 14px;
+  width: 260px;
+}
+
+.search-icon {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.lego-search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #141414;
+}
+
+.lego-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: rgba(0, 0, 0, 0.07);
+  color: #141414;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lego-icon-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: rgba(255, 255, 255, 0.72);
+  color: #141414;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.icon-heart {
+  color: var(--lego-red);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.lego-bag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: #141414;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 9px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.lego-shipping-strip {
+  background: #fff1a8;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #222222;
+}
+
+.lego-shipping-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 32px;
+}
+
+.shipping-sep {
+  opacity: 0.45;
+}
+
+/* Hero Section */
+.hero-stage {
+  background: var(--lego-yellow);
+  padding: 28px 0 32px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  align-items: center;
+  gap: 36px;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.hero-code-chip {
+  background: #141414;
+  color: var(--lego-yellow);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.hero-heading {
+  font-size: 3.1rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: #141414;
+}
+
+.hero-subcopy {
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: #202020;
+  max-width: 560px;
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-tier-row {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.hero-tier-card {
+  background: rgba(255, 255, 255, 0.76);
+  border: 2px solid rgba(20, 20, 20, 0.14);
+  border-radius: 12px;
+  padding: 10px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-tier-card strong {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--lego-red);
+}
+
+.hero-tier-card span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #242424;
+}
+
+.hero-artwork-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-artwork-img {
+  width: 440px;
+  height: 440px;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* ============================================================================
+ * BAND 1: YELLOW QUICK LINKS + FIND THE PERFECT SET CAROUSEL
+ * ============================================================================ */
+
+.lego-band-catalog {
+  background: #ffffff;
+}
+
+.quicklinks-yellow-zone {
+  background: var(--lego-yellow);
+  padding-top: 10px;
+  position: relative;
+}
+
+.quicklinks-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.quicklink-tile {
+  border: none;
+  background: transparent;
+  padding: 6px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: 14px;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.quicklink-tile:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.quicklink-art {
+  width: 100%;
+  max-width: 144px;
+  aspect-ratio: 202 / 248;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(20, 20, 20, 0.08);
+  box-shadow: 0 6px 14px rgba(130, 96, 0, 0.16);
+}
+
+.quicklink-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.quicklink-label {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #141414;
+  text-align: center;
+}
+
+.yellow-brick-divider {
+  height: 22px;
+  background: linear-gradient(to bottom right, var(--lego-yellow) 49.5%, #ffffff 50.5%);
+}
+
+/* Find the Perfect Set Carousel */
+.perfect-set-zone {
+  background: #ffffff;
+  padding: 26px 0 38px;
+}
+
+.tab-pill-group {
+  display: inline-flex;
+  background: #f0f0f0;
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-pill {
+  border: none;
+  background: transparent;
+  color: #333333;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 7px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tab-pill.is-active {
+  background: #141414;
+  color: #ffffff;
+}
+
+.filter-note {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--lego-blue);
+  background: #e8f4fc;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.clear-filter-btn {
+  border: 1px solid #cccccc;
+  background: #ffffff;
+  color: #242424;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.carousel-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.carousel-page-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--lego-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.carousel-arrow-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #d4d4d4;
+  background: #ffffff;
+  color: #141414;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-arrow-btn:hover {
+  border-color: #141414;
+  background: #f5f5f5;
+}
+
+.product-carousel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.product-card {
+  background: #ffffff;
+  border: 1.5px solid #e4e4e4;
+  border-radius: 14px;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.product-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+}
+
+.product-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  background: var(--lego-yellow);
+  color: #141414;
+}
+
+.product-badge.badge-exclusives {
+  background: #ffe14d;
+}
+
+.product-badge.badge-clearance {
+  background: var(--lego-red);
+  color: #ffffff;
+}
+
+.product-badge.badge-empty {
+  visibility: hidden;
+}
+
+.wishlist-heart-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e2e2e2;
+  background: #f8f8f8;
+  color: #555555;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wishlist-heart-btn.is-wished {
+  background: #ffe9ea;
+  border-color: #f4a4a8;
+  color: var(--lego-red);
+}
+
+.product-img-btn {
+  border: none;
+  background: #fafafa;
+  border-radius: 10px;
+  height: 174px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.product-img-btn img {
+  max-height: 150px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.product-specs-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--lego-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.product-rating {
+  color: #141414;
+}
+
+.product-rating .star {
+  color: #f5a600;
+}
+
+.product-title-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #141414;
+  line-height: 1.28;
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.product-title-btn:hover {
+  color: var(--lego-blue);
+  text-decoration: underline;
+}
+
+.product-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.product-price {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #141414;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-price.is-sale {
+  color: var(--lego-red);
+}
+
+.product-old-price {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #777777;
+  text-decoration: line-through;
+}
+
+.product-cta-btn {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 11px 14px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--lego-orange);
+  color: #141414;
+}
+
+.product-cta-btn:hover {
+  background: var(--lego-orange-hover);
+}
+
+.product-cta-btn.cta-backorder,
+.product-cta-btn.cta-preorder {
+  background: var(--lego-blue);
+  color: #ffffff;
+}
+
+.product-cta-btn.cta-backorder:hover,
+.product-cta-btn.cta-preorder:hover {
+  background: var(--lego-blue-hover);
+}
+
+.product-cta-btn.is-added {
+  background: #00852b;
+  color: #ffffff;
+}
+
+/* ============================================================================
+ * BAND 2: SHOP BY CATEGORY (2 ROWS x 4 CARDS)
+ * ============================================================================ */
+
+.lego-band-categories {
+  background: #ffffff;
+  border-top: 1px solid #efefef;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.category-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.category-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.category-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #141414;
+}
+
+/* ============================================================================
+ * BAND 3: POPULAR CHOICES (DARK CHARCOAL #242424)
+ * ============================================================================ */
+
+.lego-band-popular-choices {
+  background: var(--lego-charcoal);
+  color: #ffffff;
+}
+
+.popular-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.choice-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: #ffffff;
+  transition: background 0.14s ease, transform 0.14s ease;
+}
+
+.choice-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+}
+
+.choice-art {
+  width: 152px;
+  height: 180px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+}
+
+.choice-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.choice-label {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* ============================================================================
+ * BAND 4: EXPLORE LEGO MOMENTS + DISCOVER MORE
+ * ============================================================================ */
+
+.lego-band-moments {
+  background: #ffffff;
+}
+
+.moments-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px;
+}
+
+.moment-card {
+  background: #f8f8f8;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.moment-media {
+  height: 230px;
+  background: #ececec;
+  overflow: hidden;
+}
+
+.moment-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.moment-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+}
+
+.moment-title {
+  font-size: 1.24rem;
+  font-weight: 800;
+  color: #141414;
+}
+
+.moment-desc {
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: var(--lego-ink-muted);
+  margin-bottom: 4px;
+}
+
+.discover-heading {
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.discover-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.discover-card {
+  background: #ffffff;
+  border: 1px solid #e6e6e6;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-media {
+  height: 186px;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+.discover-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.discover-body {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1;
+}
+
+.discover-title {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: #141414;
+}
+
+.discover-desc {
+  font-size: 0.88rem;
+  line-height: 1.46;
+  color: var(--lego-ink-muted);
+  margin-bottom: 6px;
+}
+
+/* ============================================================================
+ * BAND 5: LEGO INSIDERS EARTH-GREEN BANNER + SEO WELCOME BLOCK
+ * ============================================================================ */
+
+.lego-band-insiders {
+  background: #ffffff;
+}
+
+.insiders-banner-wrap {
+  background: var(--lego-earth-green);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+  padding: 46px 0 48px;
+}
+
+.insiders-peeking-accent {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.insiders-inner {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: 36px;
+  position: relative;
+  z-index: 2;
+}
+
+.insiders-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.insiders-logo {
+  width: 146px;
+  height: auto;
+}
+
+.insiders-heading {
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.insiders-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.insiders-perks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.insiders-perk-card {
+  background: #ffffff;
+  color: #141414;
+  border-radius: 16px;
+  padding: 12px 12px 16px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.insiders-perk-card.tilt-left {
+  transform: rotate(-2deg);
+}
+
+.insiders-perk-card.tilt-center {
+  transform: translateY(-6px);
+}
+
+.insiders-perk-card.tilt-right {
+  transform: rotate(2deg);
+}
+
+.perk-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.perk-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.perk-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #141414;
+  text-align: center;
+}
+
+.seo-welcome-zone {
+  background: #ffffff;
+  padding: 36px 0 40px;
+}
+
+.seo-welcome-inner {
+  max-width: 960px;
+}
+
+.seo-welcome-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: #363636;
+  text-align: center;
+}
+
+/* ============================================================================
+ * BAND 6: OFFICIAL LEGO DEEP NAVY FOOTER
+ * ============================================================================ */
+
+.lego-band-footer {
+  background: var(--lego-navy);
+  color: #ffffff;
+}
+
+.footer-inner {
+  padding-top: 42px;
+  padding-bottom: 38px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.footer-top-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 1fr;
+  gap: 28px;
+}
+
+.footer-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.footer-logo-img {
+  width: 58px;
+  height: 58px;
+  border-radius: 4px;
+}
+
+.footer-region-pill {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.footer-col-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.footer-col-title-mt {
+  margin-top: 20px;
+}
+
+.footer-quick-list,
+.footer-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.footer-link-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.footer-link-btn:hover {
+  color: var(--lego-yellow);
+  text-decoration: underline;
+}
+
+.footer-newsletter-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  flex-wrap: wrap;
+}
+
+.newsletter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.newsletter-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.newsletter-controls {
+  display: flex;
+  gap: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.newsletter-input {
+  width: 280px;
+  padding: 11px 14px;
+  border: none;
+  background: #ffffff;
+  color: #141414;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.newsletter-submit-btn {
+  border: none;
+  background: var(--lego-orange);
+  color: #141414;
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 11px 20px;
+  cursor: pointer;
+}
+
+.newsletter-submit-btn:hover {
+  background: var(--lego-orange-hover);
+}
+
+.newsletter-status {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #8bf0ab;
+}
+
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.social-pills {
+  display: flex;
+  gap: 10px;
+}
+
+.social-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-legal-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.footer-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.footer-copyright {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ============================================================================
+ * TOP & BOTTOM GREEN BASEPLATE GAP HUD OVERLAYS (NON-INTRUSIVE)
+ * ============================================================================ */
+
+.baseplate-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: var(--gap-px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  /* Catch pointer clicks on the green baseplate gap so deconstructed hidden links aren't clicked */
+  pointer-events: auto;
+  background: transparent;
+}
+
+.baseplate-bar-top {
+  top: 0;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.baseplate-bar-bottom {
+  bottom: 0;
+  justify-content: center;
+}
+
+.hud-left,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 46, 17, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 28, 10, 0.26);
+  white-space: nowrap;
+}
+
+.hud-back-link:hover,
+.hud-btn:hover {
+  background: rgba(0, 32, 12, 0.94);
+  border-color: rgba(255, 213, 2, 0.78);
+}
+
+.hud-btn,
+.hud-bag-pill {
+  cursor: pointer;
+}
+
+.hud-bag-pill {
+  background: var(--lego-yellow);
+  color: #141414;
+  border-color: rgba(20, 20, 20, 0.25);
+  font-weight: 800;
+}
+
+.hud-bag-pill:hover {
+  background: #ffe038;
+}
+
+.hud-bottom-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(0, 44, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #f4fff7;
+  font-size: 0.71rem;
+  font-weight: 600;
+  line-height: 1.25;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 10px rgba(0, 28, 10, 0.26);
+  font-variant-numeric: tabular-nums;
+}
+
+.stud-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2fe66f;
+  box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.35), inset 1px 1px 2px rgba(255, 255, 255, 0.7);
+}
+
+.stud-indicator-yellow {
+  background: var(--lego-yellow);
+}
+
+/* ============================================================================
+ * TOAST & DIALOGS
+ * ============================================================================ */
+
+.lego-toast {
+  position: fixed;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  background: #141414;
+  color: #ffffff;
+  border: 2px solid var(--lego-yellow);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.lego-dialog {
+  width: min(560px, calc(100vw - 32px));
+  border: 3px solid var(--lego-yellow);
+  border-radius: 18px;
+  padding: 0;
+  background: #ffffff;
+  color: #141414;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+
+.lego-dialog::backdrop {
+  background: rgba(0, 32, 12, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  background: var(--lego-yellow);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.dialog-header h2 {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.dialog-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.1);
+  color: #141414;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialog-body {
+  padding: 20px 22px;
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+.dialog-footer {
+  padding: 16px 22px 20px;
+  border-top: 1px solid #e6e6e6;
+  background: #fafafa;
+}
+
+.bag-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bag-empty {
+  color: var(--lego-ink-muted);
+  font-size: 0.92rem;
+  text-align: center;
+  padding: 20px 8px;
+}
+
+.bag-item-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.bag-item-row img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.bag-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bag-item-info strong {
+  display: block;
+  font-size: 0.92rem;
+  color: #141414;
+}
+
+.bag-item-info span {
+  font-size: 0.82rem;
+  color: var(--lego-ink-muted);
+}
+
+.bag-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bag-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.bag-discount {
+  color: #00852b;
+  font-weight: 700;
+}
+
+.bag-total-line {
+  font-size: 1.05rem;
+  padding-top: 6px;
+  border-top: 1px solid #dddddd;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.product-detail-body {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.product-detail-img {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 12px;
+  flex-shrink: 0;
+}
+
+.product-detail-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.dialog-input {
+  padding: 10px 12px;
+  border: 1.5px solid #cccccc;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.signup-status {
+  color: #006b24;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 1024px) {
+  .lego-search-box {
+    width: 180px;
+  }
+  .hero-heading {
+    font-size: 2.3rem;
+  }
+  .hero-artwork-img {
+    width: 320px;
+    height: 320px;
+  }
+  .product-carousel-grid,
+  .category-grid,
+  .popular-choices-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .quicklinks-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .insiders-inner,
+  .footer-top-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>LEGO® Shop DE — 1×1 Brick Mode (HTML-in-Canvas)</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Full-viewport 3D top-down LEGO 1x1 brick stage + live HTML-in-Canvas DOM bands -->
+  <div id="stage-viewport" class="stage-viewport">
+    <canvas id="lego-canvas" content="drawable" layoutsubtree aria-label="Official LEGO Shop DE rendered as interactive top-down 1 by 1 LEGO bricks">
+
+      <!-- ====================================================================
+           BAND 0: TOP PROMO BAR + LEGO YELLOW NAV HEADER + SAVEMORE26 HERO
+           ==================================================================== -->
+      <section id="lego-band-0" class="lego-band lego-band-hero" drawable data-band-index="0" aria-label="Header and Spend and Save promotion">
+        <div id="promo-utility-bar" class="promo-utility-bar">
+          <div class="lego-container promo-utility-inner">
+            <span class="promo-utility-badge">LIMITED TIME</span>
+            <p class="promo-utility-text">
+              Spend and save with code <strong>SAVEMORE26*</strong>
+            </p>
+            <button type="button" class="promo-utility-link" data-scroll-band="1">Shop now</button>
+            <button type="button" id="promo-dismiss-btn" class="promo-dismiss-btn" aria-label="Dismiss promotion banner">&times;</button>
+          </div>
+        </div>
+
+        <header class="lego-site-header">
+          <div class="lego-container lego-header-inner">
+            <div class="lego-header-left">
+              <a href="#top" class="lego-brand-link" data-scroll-band="0" aria-label="LEGO Home">
+                <img src="./assets/brand-lego.svg" alt="LEGO" class="lego-logo-img" width="52" height="52">
+              </a>
+              <nav class="lego-main-nav" aria-label="Primary">
+                <button type="button" class="lego-nav-btn" data-scroll-band="1">Shop</button>
+                <button type="button" class="lego-nav-btn" data-scroll-band="4">Discover</button>
+                <button type="button" class="lego-nav-btn" data-scroll-band="6">Help</button>
+                <button type="button" class="lego-nav-btn lego-nav-christmas" data-scroll-band="1" data-filter-tag="Christmas">Christmas</button>
+              </nav>
+            </div>
+
+            <div class="lego-header-right">
+              <form id="lego-search-form" class="lego-search-box" role="search">
+                <span class="search-icon" aria-hidden="true">&#128269;</span>
+                <input id="lego-search-input" type="search" class="lego-search-input" placeholder="Search sets (e.g. Godzilla, Titanic...)" aria-label="Search LEGO sets">
+              </form>
+              <button type="button" class="lego-action-pill" data-open-dialog="signup">
+                <span aria-hidden="true">&#128100;</span>
+                <span>Sign Up</span>
+              </button>
+              <button type="button" id="header-wishlist-btn" class="lego-icon-action" data-open-dialog="wishlist" aria-label="Wish List">
+                <span class="icon-heart" aria-hidden="true">&#9825;</span>
+                <span id="header-wishlist-count" class="action-count">0</span>
+              </button>
+              <button type="button" id="header-bag-btn" class="lego-bag-btn" data-open-dialog="bag" aria-label="My Bag">
+                <span class="bag-glyph" aria-hidden="true">&#128717;</span>
+                <span>My Bag (<span id="header-bag-count">0</span>)</span>
+              </button>
+            </div>
+          </div>
+          <div class="lego-shipping-strip">
+            <div class="lego-container lego-shipping-inner">
+              <span>FREE delivery on orders above 55 €!*</span>
+              <span class="shipping-sep" aria-hidden="true">&bull;</span>
+              <span>Official LEGO® Shop Germany (EN)</span>
+              <span class="shipping-sep" aria-hidden="true">&bull;</span>
+              <span>Earn LEGO® Insiders points on every set</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="hero-stage">
+          <div class="lego-container hero-grid">
+            <div class="hero-copy">
+              <div class="hero-code-chip">CODE: SAVEMORE26 &bull; 09/12 &ndash; 16/12</div>
+              <h1 class="hero-heading">Spend and save for a limited time!</h1>
+              <p class="hero-subcopy">
+                Use the code <strong>SAVEMORE26</strong> and save <strong>30 €</strong> off purchases of 200 € or more;
+                save <strong>50 €</strong> with purchases of 300 € or more. 09/12 &ndash; 16/12. Exclusions apply.*
+              </p>
+              <div class="hero-cta-group">
+                <button type="button" class="lego-btn lego-btn-dark" data-scroll-band="1">Shop now &rarr;</button>
+                <button type="button" class="lego-btn lego-btn-white" data-scroll-band="2">Explore categories</button>
+              </div>
+              <div class="hero-tier-row">
+                <div class="hero-tier-card">
+                  <strong>&minus;30 €</strong>
+                  <span>Spend 200 €+</span>
+                </div>
+                <div class="hero-tier-card">
+                  <strong>&minus;50 €</strong>
+                  <span>Spend 300 €+</span>
+                </div>
+              </div>
+            </div>
+            <div class="hero-artwork-frame">
+              <img
+                src="./assets/blt33c2186f7d17250a-Hero_Superhero.jpg"
+                alt="Yeti LEGO minifigures behind a gift conveyor belt under a SAVEMORE26 sign in a bright yellow brick-walled workshop"
+                class="hero-artwork-img"
+                width="600"
+                height="600"
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 1: YELLOW QUICK LINKS + FIND THE PERFECT SET CAROUSEL
+           ==================================================================== -->
+      <section id="lego-band-1" class="lego-band lego-band-catalog" drawable data-band-index="1" aria-label="Quick links and Find the perfect set">
+        <div class="quicklinks-yellow-zone">
+          <div class="lego-container">
+            <div class="quicklinks-grid">
+              <button type="button" class="quicklink-tile" data-quick-action="All sets">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_58.png" alt="All sets" width="202" height="284">
+                </div>
+                <span class="quicklink-label">All sets</span>
+              </button>
+              <button type="button" class="quicklink-tile" data-quick-action="Christmas Gifts">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_35.png" alt="Christmas Gifts" width="202" height="284">
+                </div>
+                <span class="quicklink-label">Christmas Gifts</span>
+              </button>
+              <button type="button" class="quicklink-tile" data-quick-action="Stocking fillers">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_56.png" alt="Stocking fillers" width="202" height="284">
+                </div>
+                <span class="quicklink-label">Stocking fillers</span>
+              </button>
+              <button type="button" class="quicklink-tile" data-quick-action="Botanicals">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_37.png" alt="Botanicals" width="202" height="284">
+                </div>
+                <span class="quicklink-label">Botanicals</span>
+              </button>
+              <button type="button" class="quicklink-tile" data-quick-action="Harry Potter">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_62.png" alt="Harry Potter" width="202" height="284">
+                </div>
+                <span class="quicklink-label">Harry Potter™</span>
+              </button>
+              <button type="button" class="quicklink-tile" data-quick-action="Age 9+">
+                <div class="quicklink-art">
+                  <img src="./assets/Place_Artwork_Here_1.png" alt="Age 9+" width="202" height="284">
+                </div>
+                <span class="quicklink-label">Age 9+</span>
+              </button>
+            </div>
+          </div>
+          <div class="yellow-brick-divider" aria-hidden="true"></div>
+        </div>
+
+        <div class="perfect-set-zone">
+          <div class="lego-container">
+            <div class="section-header-bar">
+              <div class="section-title-group">
+                <h2 class="section-heading">Find the perfect set</h2>
+                <div class="tab-pill-group" role="tablist" aria-label="Product collections">
+                  <button type="button" id="tab-featured" class="tab-pill is-active" role="tab" aria-selected="true" data-tab="featured">Featured</button>
+                  <button type="button" id="tab-popular" class="tab-pill" role="tab" aria-selected="false" data-tab="popular">Popular</button>
+                </div>
+                <span id="carousel-filter-note" class="filter-note" hidden></span>
+                <button type="button" id="clear-filter-btn" class="clear-filter-btn" hidden>Clear filter</button>
+              </div>
+              <div class="carousel-nav-controls">
+                <span id="carousel-page-label" class="carousel-page-label">1&ndash;4 of 20</span>
+                <button type="button" id="carousel-prev-btn" class="carousel-arrow-btn" aria-label="Previous sets">&lsaquo;</button>
+                <button type="button" id="carousel-next-btn" class="carousel-arrow-btn" aria-label="Next sets">&rsaquo;</button>
+              </div>
+            </div>
+
+            <div id="product-carousel-grid" class="product-carousel-grid" aria-live="polite">
+              <!-- Populated deterministically by app.js from official LEGO DE Featured & Popular catalog -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 2: SHOP BY CATEGORY (2 ROWS x 4 CARDS)
+           ==================================================================== -->
+      <section id="lego-band-2" class="lego-band lego-band-categories" drawable data-band-index="2" aria-label="Shop by Category">
+        <div class="lego-container band-pad">
+          <div class="section-header-bar">
+            <h2 class="section-heading">Shop by Category</h2>
+            <span class="section-meta-tag">8 Curated Collections</span>
+          </div>
+
+          <div class="category-grid">
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_7.jpg" alt="Advanced builds" width="400" height="400">
+              </div>
+              <h3 class="category-title">Advanced builds</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="18+">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_4.jpg" alt="Display sets" width="400" height="400">
+              </div>
+              <h3 class="category-title">Display sets</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="Exclusives">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_8.jpg" alt="Seasonal sets" width="400" height="400">
+              </div>
+              <h3 class="category-title">Seasonal sets</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="Holiday">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_11.jpg" alt="Creative builds" width="400" height="400">
+              </div>
+              <h3 class="category-title">Creative builds</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="all">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_3.jpg" alt="Best sellers" width="400" height="400">
+              </div>
+              <h3 class="category-title">Best sellers</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="popular">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_2.jpg" alt="Loose bricks" width="400" height="400">
+              </div>
+              <h3 class="category-title">Loose bricks</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-info-toast="Pick a Brick: Choose from 10,000+ genuine 1×1 bricks & elements!">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_5.jpg" alt="Merchandise" width="400" height="400">
+              </div>
+              <h3 class="category-title">Merchandise</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-info-toast="LEGO® Merchandise: Apparel, brick storage heads, keychains & mugs">Shop now</button>
+            </article>
+
+            <article class="category-card">
+              <div class="category-img-wrap">
+                <img src="./assets/Place_Artwork_Here_10.jpg" alt="Aspiring builders" width="400" height="400">
+              </div>
+              <h3 class="category-title">Aspiring builders</h3>
+              <button type="button" class="lego-btn lego-btn-secondary" data-category-jump="9+">Shop now</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 3: POPULAR CHOICES (DARK CHARCOAL #242424)
+           ==================================================================== -->
+      <section id="lego-band-3" class="lego-band lego-band-popular-choices" drawable data-band-index="3" aria-label="Popular Choices">
+        <div class="lego-container band-pad">
+          <div class="section-header-bar">
+            <h2 class="section-heading section-heading-inverse">Popular Choices</h2>
+            <span class="section-meta-tag section-meta-tag-inverse">Fan Favourites</span>
+          </div>
+
+          <div class="popular-choices-grid">
+            <button type="button" class="choice-card" data-category-jump="New">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_31.png" alt="New releases" width="202" height="284">
+              </div>
+              <span class="choice-label">New releases</span>
+            </button>
+
+            <button type="button" class="choice-card" data-category-jump="Clearance">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_30.png" alt="Latest offers" width="202" height="284">
+              </div>
+              <span class="choice-label">Latest offers</span>
+            </button>
+
+            <button type="button" class="choice-card" data-category-jump="Exclusives">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_32.png" alt="Exclusive sets" width="202" height="284">
+              </div>
+              <span class="choice-label">Exclusive sets</span>
+            </button>
+
+            <button type="button" class="choice-card" data-category-jump="9+">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_33.png" alt="Kids sets" width="202" height="284">
+              </div>
+              <span class="choice-label">Kids sets</span>
+            </button>
+
+            <button type="button" class="choice-card" data-category-jump="18+">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_34.png" alt="Adults sets" width="202" height="284">
+              </div>
+              <span class="choice-label">Adults sets</span>
+            </button>
+
+            <button type="button" class="choice-card" data-info-toast="LEGO® Gift Cards: Digital e-gift cards & physical gift cards available from 10 € to 500 €">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_51.png" alt="Gift Card" width="202" height="284">
+              </div>
+              <span class="choice-label">Gift Card</span>
+            </button>
+
+            <button type="button" class="choice-card" data-category-jump="under120">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_60.png" alt="Shop by price" width="202" height="284">
+              </div>
+              <span class="choice-label">Shop by price</span>
+            </button>
+
+            <button type="button" class="choice-card" data-scroll-band="5">
+              <div class="choice-art">
+                <img src="./assets/Place_Artwork_Here_22.png" alt="Become a Member" width="202" height="284">
+              </div>
+              <span class="choice-label">Become a Member</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 4: EXPLORE THE LATEST LEGO MOMENTS + DISCOVER MORE
+           ==================================================================== -->
+      <section id="lego-band-4" class="lego-band lego-band-moments" drawable data-band-index="4" aria-label="Explore LEGO moments and Discover more">
+        <div class="lego-container band-pad">
+          <h2 class="section-heading">Explore the latest LEGO® moments</h2>
+          <div class="moments-grid">
+            <article class="moment-card">
+              <div class="moment-media">
+                <img src="./assets/Place_Artwork_Here_45.png" alt="Gifts that awaken their joy" width="400" height="276">
+              </div>
+              <div class="moment-body">
+                <h3 class="moment-title">Gifts that awaken their joy</h3>
+                <p class="moment-desc">Show how well you know them with LEGO® sets that turn their passions into display-worthy creations.</p>
+                <button type="button" class="lego-btn lego-btn-secondary" data-scroll-band="1">Shop now</button>
+              </div>
+            </article>
+
+            <article class="moment-card">
+              <div class="moment-media">
+                <img src="./assets/Image_1.jpg" alt="The ultimate gift for every LEGO fan" width="400" height="276">
+              </div>
+              <div class="moment-body">
+                <h3 class="moment-title">The ultimate gift for every LEGO® fan</h3>
+                <p class="moment-desc">Unlock boundless creativity, limitless play, and a world of endless possibilities&mdash;all with a LEGO® Gift Card!</p>
+                <button type="button" class="lego-btn lego-btn-secondary" data-info-toast="LEGO® Gift Cards: Redeemable online at LEGO.com and in LEGO® Stores across Germany">Shop now</button>
+              </div>
+            </article>
+          </div>
+
+          <h2 class="section-heading discover-heading">Discover more</h2>
+          <div class="discover-grid">
+            <article class="discover-card">
+              <div class="discover-media">
+                <img src="./assets/Giftgiving-202504-Home-Content-Block-Standard.jpg" alt="Get gifting" width="400" height="276">
+              </div>
+              <div class="discover-body">
+                <h3 class="discover-title">Get gifting</h3>
+                <p class="discover-desc">Shop ideas by occasion, age and price. Plus gift cards too!</p>
+                <button type="button" class="lego-btn lego-btn-secondary" data-scroll-band="1">Shop now</button>
+              </div>
+            </article>
+
+            <article class="discover-card">
+              <div class="discover-media">
+                <img src="./assets/Articles-202504-Home-Content-Block-Standard.jpg" alt="Read all about it!" width="400" height="276">
+              </div>
+              <div class="discover-body">
+                <h3 class="discover-title">Read all about it!</h3>
+                <p class="discover-desc">See our library of articles for ideas and inspiration.</p>
+                <button type="button" class="lego-btn lego-btn-secondary" data-info-toast="LEGO® Magazine & Stories: Designer interviews, building tips & behind-the-brick features">Discover</button>
+              </div>
+            </article>
+
+            <article class="discover-card">
+              <div class="discover-media">
+                <img src="./assets/Evergreen-VI-LIApp-202607-HP-Content-Block-Standard.jpg" alt="Membership perks at your fingertips" width="400" height="276">
+              </div>
+              <div class="discover-body">
+                <h3 class="discover-title">Membership perks at your fingertips</h3>
+                <p class="discover-desc">Shop new sets, stack up points and unlock rewards with our app.</p>
+                <button type="button" class="lego-btn lego-btn-secondary" data-scroll-band="5">Learn more</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 5: LEGO INSIDERS EARTH-GREEN BANNER + SEO WELCOME COPY
+           ==================================================================== -->
+      <section id="lego-band-5" class="lego-band lego-band-insiders" drawable data-band-index="5" aria-label="LEGO Insiders and Welcome to Official LEGO Shop">
+        <div class="insiders-banner-wrap">
+          <img
+            src="./assets/Project-2026XX-Page-HighlightProductBanner-PeekingImage.png"
+            alt=""
+            class="insiders-peeking-accent"
+            aria-hidden="true"
+            width="161"
+            height="433"
+          >
+          <div class="lego-container insiders-inner">
+            <div class="insiders-left">
+              <img
+                src="./assets/brand-legoinsiders2026-white-compressed.png"
+                alt="LEGO Insiders"
+                class="insiders-logo"
+                width="150"
+                height="90"
+              >
+              <h2 class="insiders-heading">Join our loyalty programme and unlock member benefits straight away!</h2>
+              <div class="insiders-actions">
+                <button type="button" class="lego-btn lego-btn-white" data-open-dialog="signup">Become a member</button>
+                <button type="button" class="lego-btn lego-btn-outline-white" data-open-dialog="signup">Log in</button>
+              </div>
+            </div>
+
+            <div class="insiders-perks-grid">
+              <article class="insiders-perk-card tilt-left">
+                <div class="perk-img-wrap">
+                  <img src="./assets/Project-2026XX-Page-HighlightProductBanner-Large_1.png" alt="Loyalty Points" width="375" height="281">
+                </div>
+                <h3 class="perk-title">Loyalty Points</h3>
+              </article>
+
+              <article class="insiders-perk-card tilt-center">
+                <div class="perk-img-wrap">
+                  <img src="./assets/Project-2026XX-Page-HighlightProductBanner-Large_2.png" alt="Member-only rewards" width="375" height="281">
+                </div>
+                <h3 class="perk-title">Member-only rewards</h3>
+              </article>
+
+              <article class="insiders-perk-card tilt-right">
+                <div class="perk-img-wrap">
+                  <img src="./assets/Project-2026XX-Page-HighlightProductBanner-Large_3.png" alt="Limited-time gifts" width="375" height="281">
+                </div>
+                <h3 class="perk-title">Limited-time gifts</h3>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="seo-welcome-zone">
+          <div class="lego-container seo-welcome-inner">
+            <p class="seo-welcome-text">
+              Welcome to the Official LEGO® Shop, the amazing home of LEGO building toys, gifts, stunning display sets and more for girls, boys, kids and adults alike. Find the perfect gift for toddlers, kids, teens and adults for birthdays or other occasions such as Valentine's Day, Mother's Day and Father's Day. We make it easy to shop for toys that will provide hours of fun and imaginative play. You’ll also find curated LEGO sets for adults perfectly matching their interests, such as cars, flowers, gaming and much more!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           BAND 6: OFFICIAL LEGO DEEP NAVY FOOTER
+           ==================================================================== -->
+      <footer id="lego-band-6" class="lego-band lego-band-footer" drawable data-band-index="6" aria-label="LEGO Footer">
+        <div class="lego-container footer-inner">
+          <div class="footer-top-grid">
+            <div class="footer-brand-col">
+              <div class="footer-logo-row">
+                <img src="./assets/brand-lego.svg" alt="LEGO" class="footer-logo-img" width="60" height="60">
+                <span class="footer-region-pill">&#128205; Germany</span>
+              </div>
+              <ul class="footer-quick-list">
+                <li><button type="button" class="footer-link-btn" data-info-toast="Gift cards available in digital and physical formats">Gift cards</button></li>
+                <li><button type="button" class="footer-link-btn" data-scroll-band="0">Sitemap</button></li>
+                <li><button type="button" class="footer-link-btn" data-scroll-band="4">Find inspiration</button></li>
+                <li><button type="button" class="footer-link-btn" data-scroll-band="1">LEGO catalogues</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Official LEGO® Stores in Berlin, Munich, Hamburg, Frankfurt, Cologne & more">Find a LEGO store</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h3 class="footer-col-title">ABOUT US</h3>
+              <ul class="footer-link-list">
+                <li><button type="button" class="footer-link-btn" data-info-toast="The LEGO Group — Founded in Billund, Denmark in 1932">About the LEGO Group</button></li>
+                <li><button type="button" class="footer-link-btn" data-scroll-band="4">LEGO® news</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Sustainability: Plant-based elements & renewable energy">Sustainability</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Product Safety & Quality Certification">LEGO product certification</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Careers worldwide">LEGO careers</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Compliance Line">LEGO Compliance Line</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h3 class="footer-col-title">SUPPORT</h3>
+              <ul class="footer-link-list">
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Customer Service — Germany Support">Contact us</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Building Instructions archive for every LEGO® set">Find building instructions</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Bricks & Pieces: Order missing or broken LEGO® bricks">Replacement parts</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="FREE standard delivery across Germany on orders above 55 €">LEGO® Delivery &amp; Shipping</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Free 90-day returns on unopened LEGO® sets">LEGO® Returns</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Cards, PayPal, Klarna & LEGO® Gift Cards accepted">Payment methods</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Official Terms & Conditions">Terms &amp; conditions</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="Impressum — LEGO GmbH, Munich">Impressum</button></li>
+              </ul>
+            </div>
+
+            <div class="footer-col">
+              <h3 class="footer-col-title">ATTRACTIONS</h3>
+              <ul class="footer-link-list">
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® House in Billund — Home of the Brick">LEGO® Attractions</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGOLAND® Deutschland Resort, Günzburg">LEGOLAND® Parks</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGOLAND Discovery Centres in Berlin & Oberhausen">LEGOLAND Discovery Centers</button></li>
+              </ul>
+
+              <h3 class="footer-col-title footer-col-title-mt">MORE FROM US</h3>
+              <ul class="footer-link-list">
+                <li><button type="button" class="footer-link-btn" data-info-toast="FREE LEGO® Magazine for builders ages 5–9">LEGO® Magazine (FREE)</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Education STEM kits">LEGO Education</button></li>
+                <li><button type="button" class="footer-link-btn" data-scroll-band="1">LEGO Ideas</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Foundation — Learning through Play">LEGO Foundation</button></li>
+                <li><button type="button" class="footer-link-btn" data-info-toast="LEGO® Braille Bricks">LEGO braille bricks</button></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-newsletter-row">
+            <form id="footer-newsletter-form" class="newsletter-form">
+              <label for="footer-email-input" class="newsletter-label">SUBSCRIBE TO DIGITAL MARKETING EMAILS</label>
+              <div class="newsletter-controls">
+                <input id="footer-email-input" type="email" class="newsletter-input" placeholder="Your email address" required>
+                <button type="submit" class="newsletter-submit-btn">Subscribe</button>
+              </div>
+              <p id="footer-newsletter-status" class="newsletter-status" hidden></p>
+            </form>
+
+            <div class="footer-social">
+              <span class="newsletter-label">FOLLOW US</span>
+              <div class="social-pills">
+                <span class="social-dot" aria-label="Facebook">f</span>
+                <span class="social-dot" aria-label="X">X</span>
+                <span class="social-dot" aria-label="Instagram">IG</span>
+                <span class="social-dot" aria-label="YouTube">&#9654;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-legal-bar">
+            <div class="footer-policy-links">
+              <span>Privacy policy</span>
+              <span>Cookies</span>
+              <span>Legal notice</span>
+              <span>Terms of Use</span>
+              <span>Digital wellbeing</span>
+              <span>Accessibility</span>
+            </div>
+            <p class="footer-copyright">
+              LEGO System A/S, DK-7190 Billund, Denmark. Must be 18 years or older to purchase online. LEGO, the LEGO logo, the Minifigure, DUPLO, the FRIENDS logo, the MINIFIGURES logo, DREAMZzz, NINJAGO, VIDIYO and MINDSTORMS are trademarks of the LEGO Group. &copy;2026 The LEGO Group. All rights reserved. Use of this site signifies your agreement to the Terms of Use.
+            </p>
+          </div>
+        </div>
+      </footer>
+
+    </canvas>
+  </div>
+
+  <!-- Top & bottom baseplate pointer guards + slim LEGO HUD over the green baseplate gaps -->
+  <div class="baseplate-bar baseplate-bar-top" aria-label="Brick Mode Controls">
+    <div class="hud-left">
+      <a href="../index.html" class="hud-pill hud-back-link">&larr; Gallery</a>
+      <span id="hic-mode-badge" class="hud-pill hud-status-pill">
+        <span class="stud-indicator" aria-hidden="true"></span>
+        <span id="hic-mode-text">1&times;1 LEGO Brick Mode</span>
+      </span>
+    </div>
+    <div class="hud-right">
+      <button type="button" id="relief-toggle-btn" class="hud-pill hud-btn" title="Adjust 1×1 LEGO stud relief vs text contrast">
+        Brick Relief: <strong id="relief-label">Balanced</strong>
+      </button>
+      <button type="button" id="sound-toggle-btn" class="hud-pill hud-btn" aria-pressed="false" title="Toggle soft LEGO brick snap sound while scrolling">
+        Brick Clicks: <strong id="sound-label">Off</strong>
+      </button>
+      <button type="button" id="hud-bag-btn" class="hud-pill hud-bag-pill" data-open-dialog="bag">
+        Bag (<span id="hud-bag-count">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <div class="baseplate-bar baseplate-bar-bottom" aria-live="polite">
+    <div class="hud-bottom-pill">
+      <span class="stud-indicator stud-indicator-yellow" aria-hidden="true"></span>
+      <span id="build-progress-readout">Scroll down to build &amp; unbuild 1&times;1 LEGO rows</span>
+    </div>
+  </div>
+
+  <!-- Subtle floating toast feedback -->
+  <div id="lego-toast" class="lego-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Interactive Shopping Bag Dialog -->
+  <dialog id="bag-dialog" class="lego-dialog" aria-labelledby="bag-dialog-title">
+    <div class="dialog-header">
+      <h2 id="bag-dialog-title">My LEGO® Bag</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close bag">&times;</button>
+    </div>
+    <div id="bag-items-list" class="dialog-body bag-items-list"></div>
+    <div class="dialog-footer bag-summary-footer">
+      <div class="bag-totals">
+        <div class="bag-row"><span>Subtotal</span><strong id="bag-subtotal">0,00 €</strong></div>
+        <div id="bag-discount-row" class="bag-row bag-discount" hidden><span>Code SAVEMORE26</span><strong id="bag-discount">&minus;0,00 €</strong></div>
+        <div class="bag-row bag-total-line"><span>Estimated Total</span><strong id="bag-total">0,00 €</strong></div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="bag-clear-btn" class="lego-btn lego-btn-secondary">Clear Bag</button>
+        <button type="button" id="bag-checkout-btn" class="lego-btn lego-btn-orange">Checkout Preview</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Interactive Wishlist Dialog -->
+  <dialog id="wishlist-dialog" class="lego-dialog" aria-labelledby="wishlist-dialog-title">
+    <div class="dialog-header">
+      <h2 id="wishlist-dialog-title">My Wish List</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close wish list">&times;</button>
+    </div>
+    <div id="wishlist-items-list" class="dialog-body bag-items-list"></div>
+  </dialog>
+
+  <!-- Interactive Product Quick-View Dialog -->
+  <dialog id="product-dialog" class="lego-dialog" aria-labelledby="product-dialog-title">
+    <div class="dialog-header">
+      <h2 id="product-dialog-title">LEGO® Set</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close product details">&times;</button>
+    </div>
+    <div id="product-dialog-body" class="dialog-body product-detail-body"></div>
+  </dialog>
+
+  <!-- Interactive Insiders / Sign Up Dialog -->
+  <dialog id="signup-dialog" class="lego-dialog" aria-labelledby="signup-dialog-title">
+    <div class="dialog-header">
+      <h2 id="signup-dialog-title">Join LEGO® Insiders</h2>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="Close sign up">&times;</button>
+    </div>
+    <form id="signup-dialog-form" class="dialog-body signup-form">
+      <p>Create your free demo LEGO® Insiders profile to stack loyalty points, unlock member-only rewards, and apply code <strong>SAVEMORE26</strong>.</p>
+      <label class="field-label">
+        <span>Builder Name</span>
+        <input type="text" name="builder_name" required placeholder="Master Builder" class="dialog-input">
+      </label>
+      <label class="field-label">
+        <span>Email Address</span>
+        <input type="email" name="builder_email" required placeholder="builder@example.com" class="dialog-input">
+      </label>
+      <p id="signup-dialog-status" class="signup-status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="lego-btn lego-btn-secondary" data-close-dialog>Close</button>
+        <button type="submit" class="lego-btn lego-btn-orange">Join Free</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Native vertical scroll driver -->
+  <div id="scroll-spacer" class="scroll-spacer" aria-hidden="true"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
